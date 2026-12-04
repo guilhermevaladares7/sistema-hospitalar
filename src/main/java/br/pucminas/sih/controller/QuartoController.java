@@ -4,6 +4,7 @@ import br.pucminas.sih.dto.ApartamentoRequest;
 import br.pucminas.sih.dto.EnfermariaRequest;
 import br.pucminas.sih.dto.QuartoResponse;
 import br.pucminas.sih.dto.UtiRequest;
+import br.pucminas.sih.model.TipoQuarto;
 import br.pucminas.sih.service.QuartoService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -29,12 +30,12 @@ public class QuartoController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<QuartoResponse>> listar(@RequestParam(required = false) Boolean disponiveis) {
-		if (disponiveis != null && disponiveis) {
-			return ResponseEntity.ok(quartoService.listarDisponiveis());
-		} else {
-			return ResponseEntity.ok(quartoService.listar());
-		}
+	public ResponseEntity<List<QuartoResponse>> listar(
+			@RequestParam(required = false) Boolean disponiveis,
+			@RequestParam(required = false) TipoQuarto tipo,
+			@RequestParam(required = false) Integer andar,
+			@RequestParam(required = false) Boolean comAcompanhante) {
+		return ResponseEntity.ok(quartoService.listar(quartoService.montarCriterio(disponiveis, tipo, andar, comAcompanhante)));
 	}
 
 	@GetMapping("/{id}")

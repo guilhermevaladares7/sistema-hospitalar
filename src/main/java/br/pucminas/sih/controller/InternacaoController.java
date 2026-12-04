@@ -29,12 +29,11 @@ public class InternacaoController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<InternacaoResponse>> listar(@RequestParam(required = false) Boolean ativas) {
-		if (ativas != null && ativas) {
-			return ResponseEntity.ok(internacaoService.listarAtivas());
-		} else {
-			return ResponseEntity.ok(internacaoService.listar());
-		}
+	public ResponseEntity<List<InternacaoResponse>> listar(
+			@RequestParam(required = false) Boolean ativas,
+			@RequestParam(required = false) Long pacienteId,
+			@RequestParam(required = false) Long quartoId) {
+		return ResponseEntity.ok(internacaoService.listar(internacaoService.montarCriterio(ativas, pacienteId, quartoId)));
 	}
 
 	@GetMapping("/{id}")

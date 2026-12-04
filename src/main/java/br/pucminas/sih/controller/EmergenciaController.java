@@ -3,6 +3,7 @@ package br.pucminas.sih.controller;
 import br.pucminas.sih.dto.EmergenciaRequest;
 import br.pucminas.sih.dto.EmergenciaResponse;
 import br.pucminas.sih.dto.ObservacoesRequest;
+import br.pucminas.sih.filtro.OrdenacaoEmergencia;
 import br.pucminas.sih.model.SituacaoEmergencia;
 import br.pucminas.sih.service.EmergenciaService;
 import jakarta.validation.Valid;
@@ -32,14 +33,13 @@ public class EmergenciaController {
 	@GetMapping
 	public ResponseEntity<List<EmergenciaResponse>> listar(
 			@RequestParam(required = false) Boolean aguardando,
-			@RequestParam(required = false) SituacaoEmergencia situacao) {
+			@RequestParam(required = false) SituacaoEmergencia situacao,
+			@RequestParam(defaultValue = "PRIORIDADE") OrdenacaoEmergencia ordem) {
 		if (aguardando != null && aguardando) {
-			return ResponseEntity.ok(emergenciaService.listarAguardandoPorPrioridade());
+			return ResponseEntity.ok(emergenciaService.listar(SituacaoEmergencia.AGUARDANDO_AVALIACAO, ordem));
+		} else {
+			return ResponseEntity.ok(emergenciaService.listar(situacao, ordem));
 		}
-		if (situacao != null) {
-			return ResponseEntity.ok(emergenciaService.listarPorSituacao(situacao));
-		}
-		return ResponseEntity.ok(emergenciaService.listarAguardandoPorPrioridade());
 	}
 
 	@GetMapping("/{id}")

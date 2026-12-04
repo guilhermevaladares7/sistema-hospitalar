@@ -5,13 +5,17 @@ import br.pucminas.sih.dto.EnfermariaRequest;
 import br.pucminas.sih.dto.QuartoResponse;
 import br.pucminas.sih.dto.UtiRequest;
 import br.pucminas.sih.exception.RegraNegocioException;
+import br.pucminas.sih.filtro.Criterio;
+import br.pucminas.sih.filtro.CriteriosQuarto;
+import br.pucminas.sih.filtro.Selecao;
 import br.pucminas.sih.model.Apartamento;
 import br.pucminas.sih.model.Enfermaria;
 import br.pucminas.sih.model.Quarto;
-import br.pucminas.sih.model.SituacaoQuarto;
+import br.pucminas.sih.model.TipoQuarto;
 import br.pucminas.sih.model.Uti;
 import br.pucminas.sih.repository.QuartoRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,12 +55,34 @@ public class QuartoService {
 		return QuartoResponse.de(quartoRepository.buscarPorId(id));
 	}
 
+	public List<QuartoResponse> listar(Criterio<Quarto> criterio) {
+		Comparator<Quarto> ordem = Comparator.comparing(Quarto::getNumero);
+		return converter(Selecao.filtrarEOrdenar(quartoRepository.findAll(), criterio, ordem));
+	}
+
 	public List<QuartoResponse> listar() {
-		return converter(quartoRepository.findAll());
+		return listar(Criterio.todos());
 	}
 
 	public List<QuartoResponse> listarDisponiveis() {
-		return converter(quartoRepository.findBySituacao(SituacaoQuarto.DISPONIVEL));
+		return listar(CriteriosQuarto.comVaga());
+	}
+
+	public Criterio<Quarto> montarCriterio(Boolean disponiveis, TipoQuarto tipo, Integer andar, Boolean comAcompanhante) {
+		Criterio<Quarto> criterio = Criterio.todos();
+		if (disponiveis != null && disponiveis) {
+			criterio = criterio.e(CriteriosQuarto.comVaga());
+		}
+		if (tipo != null) {
+			criterio = criterio.e(CriteriosQuarto.doTipo(tipo));
+		}
+		if (andar != null) {
+			criterio = criterio.e(CriteriosQuarto.noAndar(andar));
+		}
+		if (comAcompanhante != null && comAcompanhante) {
+			criterio = criterio.e(CriteriosQuarto.aceitaAcompanhante());
+		}
+		return criterio;
 	}
 
 	private void validarNumeroUnico(String numero) {

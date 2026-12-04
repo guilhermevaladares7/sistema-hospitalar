@@ -3,6 +3,9 @@ package br.pucminas.sih.service;
 import br.pucminas.sih.dto.AltaRequest;
 import br.pucminas.sih.dto.InternacaoRequest;
 import br.pucminas.sih.dto.InternacaoResponse;
+import br.pucminas.sih.filtro.Criterio;
+import br.pucminas.sih.filtro.CriteriosAtendimento;
+import br.pucminas.sih.filtro.Selecao;
 import br.pucminas.sih.model.Internacao;
 import br.pucminas.sih.model.Paciente;
 import br.pucminas.sih.model.ProfissionalSaude;
@@ -12,6 +15,7 @@ import br.pucminas.sih.repository.PacienteRepository;
 import br.pucminas.sih.repository.ProfissionalSaudeRepository;
 import br.pucminas.sih.repository.QuartoRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,12 +61,31 @@ public class InternacaoService {
 		return InternacaoResponse.de(internacaoRepository.buscarPorId(id));
 	}
 
+	public List<InternacaoResponse> listar(Criterio<Internacao> criterio) {
+		Comparator<Internacao> ordem = Comparator.comparing(Internacao::getDataEntrada).reversed();
+		return converter(Selecao.filtrarEOrdenar(internacaoRepository.findAll(), criterio, ordem));
+	}
+
 	public List<InternacaoResponse> listar() {
-		return converter(internacaoRepository.findAll());
+		return listar(Criterio.todos());
 	}
 
 	public List<InternacaoResponse> listarAtivas() {
-		return converter(internacaoRepository.findByDataEfetivaAltaIsNull());
+		return listar(Internacao::estaAtiva);
+	}
+
+	public Criterio<Internacao> montarCriterio(Boolean ativas, Long pacienteId, Long quartoId) {
+		Criterio<Internacao> criterio = Criterio.todos();
+		if (ativas != null && ativas) {
+			criterio = criterio.e(Internacao::estaAtiva);
+		}
+		if (pacienteId != null) {
+			criterio = criterio.e(CriteriosAtendimento.doPaciente(pacienteId));
+		}
+		if (quartoId != null) {
+			criterio = criterio.e(internacao -> internacao.getQuarto().getId().equals(quartoId));
+		}
+		return criterio;
 	}
 
 	private List<InternacaoResponse> converter(List<Internacao> internacoes) {

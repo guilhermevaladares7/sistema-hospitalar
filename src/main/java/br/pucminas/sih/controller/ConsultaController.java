@@ -6,6 +6,7 @@ import br.pucminas.sih.dto.ConsultaRotinaRequest;
 import br.pucminas.sih.dto.EncaminhamentoRequest;
 import br.pucminas.sih.dto.EncaminhamentoResponse;
 import br.pucminas.sih.dto.ObservacoesRequest;
+import br.pucminas.sih.model.SituacaoConsulta;
 import br.pucminas.sih.service.ConsultaService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -35,12 +36,12 @@ public class ConsultaController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<ConsultaResponse>> listar(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
-		if (data == null) {
-			return ResponseEntity.ok(consultaService.listar());
-		} else {
-			return ResponseEntity.ok(consultaService.listarPorData(data));
-		}
+	public ResponseEntity<List<ConsultaResponse>> listar(
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+			@RequestParam(required = false) Long profissionalId,
+			@RequestParam(required = false) Long pacienteId,
+			@RequestParam(required = false) SituacaoConsulta situacao) {
+		return ResponseEntity.ok(consultaService.listar(consultaService.montarCriterio(data, profissionalId, pacienteId, situacao)));
 	}
 
 	@GetMapping("/{id}")

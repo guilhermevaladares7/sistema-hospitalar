@@ -6,12 +6,16 @@ import br.pucminas.sih.dto.ConsultaRotinaRequest;
 import br.pucminas.sih.dto.EncaminhamentoRequest;
 import br.pucminas.sih.dto.EncaminhamentoResponse;
 import br.pucminas.sih.dto.ObservacoesRequest;
+import br.pucminas.sih.filtro.Criterio;
+import br.pucminas.sih.filtro.CriteriosAtendimento;
+import br.pucminas.sih.filtro.Selecao;
 import br.pucminas.sih.model.Consulta;
 import br.pucminas.sih.model.ConsultaEspecializada;
 import br.pucminas.sih.model.ConsultaRotina;
 import br.pucminas.sih.model.Encaminhamento;
 import br.pucminas.sih.model.Paciente;
 import br.pucminas.sih.model.ProfissionalSaude;
+import br.pucminas.sih.model.SituacaoConsulta;
 import br.pucminas.sih.repository.ConsultaRepository;
 import br.pucminas.sih.repository.ConsultaRotinaRepository;
 import br.pucminas.sih.repository.EncaminhamentoRepository;
@@ -19,6 +23,7 @@ import br.pucminas.sih.repository.PacienteRepository;
 import br.pucminas.sih.repository.ProfissionalSaudeRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -104,12 +109,38 @@ public class ConsultaService {
 		return ConsultaResponse.de(consultaRepository.buscarPorId(id));
 	}
 
+	public List<ConsultaResponse> listar(Criterio<Consulta> criterio) {
+		Comparator<Consulta> ordem = Comparator.comparing(Consulta::getInicio);
+		return converter(Selecao.filtrarEOrdenar(consultaRepository.findAll(), criterio, ordem));
+	}
+
 	public List<ConsultaResponse> listar() {
-		return converter(consultaRepository.findAll());
+		return listar(Criterio.todos());
 	}
 
 	public List<ConsultaResponse> listarPorData(LocalDate data) {
-		return converter(consultaRepository.findByData(data));
+		return listar(CriteriosAtendimento.naData(data));
+	}
+
+	public List<ConsultaResponse> listarPorProfissional(Long profissionalId) {
+		return listar(CriteriosAtendimento.doProfissional(profissionalId));
+	}
+
+	public Criterio<Consulta> montarCriterio(LocalDate data, Long profissionalId, Long pacienteId, SituacaoConsulta situacao) {
+		Criterio<Consulta> criterio = Criterio.todos();
+		if (data != null) {
+			criterio = criterio.e(CriteriosAtendimento.naData(data));
+		}
+		if (profissionalId != null) {
+			criterio = criterio.e(CriteriosAtendimento.doProfissional(profissionalId));
+		}
+		if (pacienteId != null) {
+			criterio = criterio.e(CriteriosAtendimento.doPaciente(pacienteId));
+		}
+		if (situacao != null) {
+			criterio = criterio.e(CriteriosAtendimento.naSituacao(situacao.name()));
+		}
+		return criterio;
 	}
 
 	private ConsultaResponse agendar(Consulta consulta) {

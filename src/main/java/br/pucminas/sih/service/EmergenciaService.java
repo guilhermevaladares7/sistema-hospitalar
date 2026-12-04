@@ -3,6 +3,10 @@ package br.pucminas.sih.service;
 import br.pucminas.sih.dto.EmergenciaRequest;
 import br.pucminas.sih.dto.EmergenciaResponse;
 import br.pucminas.sih.dto.ObservacoesRequest;
+import br.pucminas.sih.filtro.Criterio;
+import br.pucminas.sih.filtro.CriteriosAtendimento;
+import br.pucminas.sih.filtro.OrdenacaoEmergencia;
+import br.pucminas.sih.filtro.Selecao;
 import br.pucminas.sih.model.AtendimentoEmergencia;
 import br.pucminas.sih.model.Paciente;
 import br.pucminas.sih.model.ProfissionalSaude;
@@ -58,14 +62,24 @@ public class EmergenciaService {
 		return EmergenciaResponse.de(atendimentoEmergenciaRepository.buscarPorId(id));
 	}
 
+	public List<EmergenciaResponse> listar(Criterio<AtendimentoEmergencia> criterio, OrdenacaoEmergencia ordenacao) {
+		return converter(Selecao.filtrarEOrdenar(atendimentoEmergenciaRepository.findAll(), criterio, ordenacao.getComparador()));
+	}
+
+	public List<EmergenciaResponse> listar(SituacaoEmergencia situacao, OrdenacaoEmergencia ordenacao) {
+		Criterio<AtendimentoEmergencia> criterio = Criterio.todos();
+		if (situacao != null) {
+			criterio = CriteriosAtendimento.naSituacao(situacao.name());
+		}
+		return listar(criterio, ordenacao);
+	}
+
 	public List<EmergenciaResponse> listarAguardandoPorPrioridade() {
-		List<AtendimentoEmergencia> aguardando = new ArrayList<>(atendimentoEmergenciaRepository.findBySituacao(SituacaoEmergencia.AGUARDANDO_AVALIACAO));
-		aguardando.sort(AtendimentoEmergencia.ORDEM_DE_ATENDIMENTO);
-		return converter(aguardando);
+		return listar(SituacaoEmergencia.AGUARDANDO_AVALIACAO, OrdenacaoEmergencia.PRIORIDADE);
 	}
 
 	public List<EmergenciaResponse> listarPorSituacao(SituacaoEmergencia situacao) {
-		return converter(atendimentoEmergenciaRepository.findBySituacao(situacao));
+		return listar(situacao, OrdenacaoEmergencia.CHEGADA);
 	}
 
 	private List<EmergenciaResponse> converter(List<AtendimentoEmergencia> atendimentos) {

@@ -1,8 +1,10 @@
 package br.pucminas.sih.controller;
 
+import br.pucminas.sih.dto.AtendimentoResponse;
 import br.pucminas.sih.dto.HistoricoResponse;
 import br.pucminas.sih.dto.PacienteRequest;
 import br.pucminas.sih.dto.PacienteResponse;
+import br.pucminas.sih.service.AtendimentoService;
 import br.pucminas.sih.service.PacienteService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -22,9 +24,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class PacienteController {
 
 	private final PacienteService pacienteService;
+	private final AtendimentoService atendimentoService;
 
-	public PacienteController(PacienteService pacienteService) {
+	public PacienteController(PacienteService pacienteService, AtendimentoService atendimentoService) {
 		this.pacienteService = pacienteService;
+		this.atendimentoService = atendimentoService;
 	}
 
 	@GetMapping
@@ -44,6 +48,11 @@ public class PacienteController {
 	@GetMapping("/{id}/historico")
 	public ResponseEntity<HistoricoResponse> buscarHistorico(@PathVariable Long id) {
 		return ResponseEntity.ok(pacienteService.buscarHistorico(id));
+	}
+
+	@GetMapping("/{id}/atendimentos")
+	public ResponseEntity<List<AtendimentoResponse>> listarAtendimentos(@PathVariable Long id) {
+		return ResponseEntity.ok(atendimentoService.listarDoPaciente(id));
 	}
 
 	@PostMapping
