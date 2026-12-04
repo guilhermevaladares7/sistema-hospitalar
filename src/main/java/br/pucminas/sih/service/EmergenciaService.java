@@ -62,7 +62,7 @@ public class EmergenciaService {
 		return EmergenciaResponse.de(atendimentoEmergenciaRepository.buscarPorId(id));
 	}
 
-	public List<EmergenciaResponse> listar(Criterio<AtendimentoEmergencia> criterio, OrdenacaoEmergencia ordenacao) {
+	public List<EmergenciaResponse> buscar(Criterio<AtendimentoEmergencia> criterio, OrdenacaoEmergencia ordenacao) {
 		return converter(Selecao.filtrarEOrdenar(atendimentoEmergenciaRepository.findAll(), criterio, ordenacao.getComparador()));
 	}
 
@@ -71,7 +71,7 @@ public class EmergenciaService {
 		if (situacao != null) {
 			criterio = CriteriosAtendimento.naSituacao(situacao.name());
 		}
-		return listar(criterio, ordenacao);
+		return buscar(criterio, ordenacao);
 	}
 
 	public List<EmergenciaResponse> listarAguardandoPorPrioridade() {

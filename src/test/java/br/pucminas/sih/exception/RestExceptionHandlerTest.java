@@ -25,6 +25,39 @@ class RestExceptionHandlerTest {
 	}
 
 	@Test
+	void atendimentoIndisponivelViraConflict() {
+		ResponseEntity<ErroResponse> resposta = handler.tratarAtendimentoIndisponivel(new AtendimentoIndisponivelException("O profissional já tem uma consulta nesse dia e horário."));
+
+		assertEquals(HttpStatus.CONFLICT, resposta.getStatusCode());
+		assertEquals("O profissional já tem uma consulta nesse dia e horário.", resposta.getBody().mensagem());
+		assertEquals(List.of("AtendimentoIndisponivelException"), resposta.getBody().detalhes());
+	}
+
+	@Test
+	void quartoSemVagasViraConflict() {
+		ResponseEntity<ErroResponse> resposta = handler.tratarQuartoSemVagas(new QuartoSemVagasException("O quarto 301 não possui vagas disponíveis."));
+
+		assertEquals(HttpStatus.CONFLICT, resposta.getStatusCode());
+		assertEquals(409, resposta.getBody().status());
+		assertEquals(List.of("QuartoSemVagasException"), resposta.getBody().detalhes());
+	}
+
+	@Test
+	void profissionalIncompativelViraUnprocessableContent() {
+		ResponseEntity<ErroResponse> resposta = handler.tratarProfissionalIncompativel(new ProfissionalIncompativelException("Consulta de rotina só pode ser feita por um clínico geral."));
+
+		assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, resposta.getStatusCode());
+		assertEquals(422, resposta.getBody().status());
+	}
+
+	@Test
+	void excecoesPersonalizadasSaoRegrasDeNegocio() {
+		assertTrue(RegraNegocioException.class.isAssignableFrom(AtendimentoIndisponivelException.class));
+		assertTrue(RegraNegocioException.class.isAssignableFrom(ProfissionalIncompativelException.class));
+		assertTrue(RegraNegocioException.class.isAssignableFrom(QuartoSemVagasException.class));
+	}
+
+	@Test
 	void recursoNaoEncontradoViraNotFound() {
 		ResponseEntity<ErroResponse> resposta = handler.tratarRecursoNaoEncontrado(new RecursoNaoEncontradoException("O paciente 7 não foi encontrado."));
 
