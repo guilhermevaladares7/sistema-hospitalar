@@ -688,3 +688,46 @@ small {
   background: #f1f3f5;
   color: #5f6b78;
 }
+
+.aviso-sucesso {
+  background: #e3f4ec;
+  color: #17734a;
+}
+
+.mensagem {
+  margin-bottom: 18px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.vazio {
+  text-align: center;
+  color: var(--suave);
+  padding: 28px 12px;
+}
+
+.horario {
+  cursor: pointer;
+}
+
+.horario.ocupado {
+  cursor: not-allowed;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+
+.check input {
+  width: auto;
+}
+
+.lista-simples li .barra {
+  margin-top: 6px;
+}

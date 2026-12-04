@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergências | SIH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icone">+</div>
+    <div><strong>SIH</strong><span>Sistema de Informação Hospitalar</span></div>
+  </div>
+  <ul class="menu">
+    <li class="menu-titulo">Visão geral</li>
+    <li><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Dashboard</a></li>
+    <li><a href="indicadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Indicadores</a></li>
+    <li class="menu-titulo">Cadastros</li>
+    <li><a href="pacientes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21c0-3-1.5-5-4-5.6"/></svg>Pacientes</a></li>
+    <li><a href="profissionais.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/></svg>Profissionais</a></li>
+    <li><a href="quartos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><circle cx="15" cy="12" r="1"/></svg>Quartos</a></li>
+    <li class="menu-titulo">Atendimentos</li>
+    <li><a href="atendimentos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Todos os atendimentos</a></li>
+    <li><a href="consultas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Consultas</a></li>
+    <li><a href="emergencias.html" class="ativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>Emergências</a></li>
+    <li><a href="procedimentos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><path d="M8.5 16.5 20 5M14 5h6v6"/></svg>Procedimentos</a></li>
+    <li><a href="internacoes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6"/><path d="M3 13h18v5"/><path d="M21 13a4 4 0 0 0-4-4h-6v4"/><circle cx="7" cy="10" r="2"/></svg>Internações</a></li>
+    <li><a href="historico.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Histórico médico</a></li>
+  </ul>
+  <div class="usuario">
+    <div class="avatar">AD</div>
+    <div>Administrador<small>Recepção central</small></div>
+  </div>
+</aside>
+<div class="principal">
+  <header class="topo">
+    <div class="busca-global"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Buscar paciente por nome ou CPF e tecle Enter..."></div>
+    <div class="topo-data"></div>
+  </header>
+  <main class="conteudo">
+<div class="migalha">Atendimentos / Emergências</div>
+<div class="cabecalho-pagina">
+  <div><h1>Atendimentos de emergência</h1><p>Fila ordenada pela classificação de prioridade</p></div>
+  <div class="acoes"></div>
+</div>
+<div class="grade-2" style="grid-template-columns:1fr 360px">
+  <div class="card">
+    <div class="card-cabecalho">
+      <div class="filtros">
+        <select id="filtro-situacao"><option value="">Todas as situações</option></select>
+        <select id="filtro-ordem"></select>
+      </div>
+    </div>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Chegada</th><th>Paciente</th><th>Profissional</th><th>Prioridade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="tabela-emergencias"></tbody></table></div>
+  </div>
+  <form class="card" id="form-emergencia">
+    <div class="card-cabecalho"><h2>Abrir atendimento</h2></div>
+    <div class="card-corpo"><div class="campos">
+      <div class="campo col-12"><label>Paciente <span class="obrigatorio">*</span></label><select name="pacienteId" id="paciente" required></select></div>
+      <div class="campo col-12"><label>Profissional <span class="obrigatorio">*</span></label><select name="profissionalId" id="profissional" required></select></div>
+      <div class="campo col-12"><label>Prioridade <span class="obrigatorio">*</span></label><select name="prioridade" id="prioridade" required></select></div>
+    </div></div>
+    <div class="rodape-form"><button type="submit" class="btn btn-primario">Abrir atendimento</button></div>
+  </form>
+</div>
+  </main>
+</div>
+<script src="js/api.js"></script>
+<script src="js/emergencias.js"></script>
+</body>
+</html>
