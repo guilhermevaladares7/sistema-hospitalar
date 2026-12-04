@@ -17,18 +17,20 @@ class ProcedimentoCirurgicoTest {
 
 	private Paciente ana;
 	private Cirurgiao marcos;
+	private SalaCirurgica sala;
 	private ProcedimentoCirurgico procedimento;
 
 	@BeforeEach
 	void agendar() {
 		ana = Fixtures.paciente("Ana Beatriz Moreira", "123.456.789-00");
 		marcos = Fixtures.cirurgiaoDeQuarta();
+		sala = Fixtures.salaCirurgica("SC-01");
 		procedimento = artroscopia(ana, marcos, PREVISTO);
 		marcos.adicionarProcedimento(procedimento);
 	}
 
 	private ProcedimentoCirurgico artroscopia(Paciente paciente, ProfissionalSaude profissional, LocalDateTime previsto) {
-		return new ProcedimentoCirurgico(paciente, profissional, "Artroscopia de joelho", TipoCirurgia.ELETIVA, previsto, "Jejum de 8 horas");
+		return new ProcedimentoCirurgico(paciente, profissional, sala, "Artroscopia de joelho", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, previsto, 120, "Jejum de 8 horas");
 	}
 
 	@Test
@@ -146,9 +148,12 @@ class ProcedimentoCirurgicoTest {
 
 	@Test
 	void exigeDescricaoTipoEDataPrevista() {
-		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, " ", TipoCirurgia.ELETIVA, PREVISTO, null));
-		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, "Artroscopia", null, PREVISTO, null));
-		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, "Artroscopia", TipoCirurgia.ELETIVA, null, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, sala, " ", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, PREVISTO, 60, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, sala, "Artroscopia", null, AreaCirurgica.ORTOPEDICA, PREVISTO, 60, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, sala, "Artroscopia", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, null, 60, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, null, "Artroscopia", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, PREVISTO, 60, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, sala, "Artroscopia", TipoCirurgia.ELETIVA, null, PREVISTO, 60, null));
+		assertThrows(RegraNegocioException.class, () -> new ProcedimentoCirurgico(ana, marcos, sala, "Artroscopia", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, PREVISTO, 0, null));
 	}
 
 	@Test

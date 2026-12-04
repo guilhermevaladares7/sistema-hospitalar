@@ -1,6 +1,6 @@
 package br.pucminas.sih.model;
 
-import br.pucminas.sih.exception.RegraNegocioException;
+import br.pucminas.sih.exception.ProfissionalIncompativelException;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import java.time.LocalDate;
@@ -23,9 +23,14 @@ public class ConsultaRotina extends Consulta {
 	}
 
 	@Override
+	public TipoAtendimento getTipoAtendimento() {
+		return TipoAtendimento.CONSULTA_ROTINA;
+	}
+
+	@Override
 	public void validarRealizacao() {
 		if (!profissional.realizaConsultaDeRotina()) {
-			throw new RegraNegocioException("Consulta de rotina só pode ser feita por um clínico geral.");
+			throw new ProfissionalIncompativelException("Consulta de rotina só pode ser feita por um clínico geral.");
 		}
 		validarHorarioNaAgenda();
 	}

@@ -1,5 +1,6 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.ProfissionalIncompativelException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -59,6 +60,10 @@ public abstract class ProfissionalSaude extends Pessoa {
 		return false;
 	}
 
+	public boolean habilitadoPara(AreaCirurgica areaCirurgica) {
+		return false;
+	}
+
 	public boolean possuiOutroProcedimentoNoHorario(ProcedimentoCirurgico procedimento) {
 		return false;
 	}
@@ -92,7 +97,7 @@ public abstract class ProfissionalSaude extends Pessoa {
 	}
 
 	public void adicionarProcedimento(ProcedimentoCirurgico procedimento) {
-		throw new RegraNegocioException("Procedimento cirúrgico só pode ser feito por um cirurgião.");
+		throw new ProfissionalIncompativelException("Procedimento cirúrgico só pode ser feito por um cirurgião.");
 	}
 
 	public void adicionarInternacao(Internacao internacao) {

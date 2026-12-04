@@ -27,6 +27,21 @@ public class RestExceptionHandler {
 		return responder(HttpStatus.BAD_REQUEST, excecao.getMessage(), List.of());
 	}
 
+	@ExceptionHandler(AtendimentoIndisponivelException.class)
+	public ResponseEntity<ErroResponse> tratarAtendimentoIndisponivel(AtendimentoIndisponivelException excecao) {
+		return responder(HttpStatus.CONFLICT, excecao.getMessage(), List.of("AtendimentoIndisponivelException"));
+	}
+
+	@ExceptionHandler(QuartoSemVagasException.class)
+	public ResponseEntity<ErroResponse> tratarQuartoSemVagas(QuartoSemVagasException excecao) {
+		return responder(HttpStatus.CONFLICT, excecao.getMessage(), List.of("QuartoSemVagasException"));
+	}
+
+	@ExceptionHandler(ProfissionalIncompativelException.class)
+	public ResponseEntity<ErroResponse> tratarProfissionalIncompativel(ProfissionalIncompativelException excecao) {
+		return responder(HttpStatus.UNPROCESSABLE_CONTENT, excecao.getMessage(), List.of("ProfissionalIncompativelException"));
+	}
+
 	@ExceptionHandler(RecursoNaoEncontradoException.class)
 	public ResponseEntity<ErroResponse> tratarRecursoNaoEncontrado(RecursoNaoEncontradoException excecao) {
 		return responder(HttpStatus.NOT_FOUND, excecao.getMessage(), List.of());

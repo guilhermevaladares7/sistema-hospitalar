@@ -14,6 +14,7 @@ import br.pucminas.sih.model.Especialidade;
 import br.pucminas.sih.model.Paciente;
 import br.pucminas.sih.model.Prioridade;
 import br.pucminas.sih.model.ProcedimentoCirurgico;
+import br.pucminas.sih.model.SalaCirurgica;
 import br.pucminas.sih.model.SituacaoEmergencia;
 import br.pucminas.sih.model.SituacaoProcedimento;
 import br.pucminas.sih.model.TipoCirurgia;
@@ -49,6 +50,9 @@ class AtendimentoRepositoryTest {
 
 	@Autowired
 	private ConsultaRepository consultaRepository;
+
+	@Autowired
+	private SalaCirurgicaRepository salaCirurgicaRepository;
 
 	@Autowired
 	private EncaminhamentoRepository encaminhamentoRepository;
@@ -87,8 +91,9 @@ class AtendimentoRepositoryTest {
 	@Test
 	void procedimentoConcluidoApareceNosRealizadosDoCirurgiaoAoRecarregar() {
 		Cirurgiao marcos = profissionalSaudeRepository.save(new Cirurgiao("Dr. Marcos Vinícius Prado", "CRM-MG 51.334", AreaCirurgica.ORTOPEDICA, "(31) 3290-1003", "marcos@sih.com.br"));
-		ProcedimentoCirurgico realizado = new ProcedimentoCirurgico(ana, marcos, "Artroscopia de joelho", TipoCirurgia.ELETIVA, PREVISTO, null);
-		ProcedimentoCirurgico agendado = new ProcedimentoCirurgico(ana, marcos, "Retirada de pino", TipoCirurgia.ELETIVA, PREVISTO.plusDays(30), null);
+		SalaCirurgica sala = salaCirurgicaRepository.save(new SalaCirurgica("SC-01", 5));
+		ProcedimentoCirurgico realizado = new ProcedimentoCirurgico(ana, marcos, sala, "Artroscopia de joelho", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, PREVISTO, 120, null);
+		ProcedimentoCirurgico agendado = new ProcedimentoCirurgico(ana, marcos, sala, "Retirada de pino", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, PREVISTO.plusDays(30), 60, null);
 		marcos.adicionarProcedimento(realizado);
 		marcos.adicionarProcedimento(agendado);
 		realizado.iniciar(PREVISTO);

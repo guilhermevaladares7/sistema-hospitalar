@@ -1,5 +1,6 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.AtendimentoIndisponivelException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -9,7 +10,9 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -17,6 +20,8 @@ import java.time.format.DateTimeFormatter;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "modalidade", discriminatorType = DiscriminatorType.STRING)
 public abstract class Consulta extends Atendimento {
+
+	public static final Duration DURACAO_PADRAO = Duration.ofMinutes(30);
 
 	private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -56,11 +61,35 @@ public abstract class Consulta extends Atendimento {
 
 	protected void validarHorarioNaAgenda() {
 		if (!profissional.atendeNoHorario(data, horario)) {
-			throw new RegraNegocioException("O profissional não atende nesse dia e horário.");
+			throw new AtendimentoIndisponivelException("O profissional não atende nesse dia e horário.");
 		}
 		if (profissional.possuiOutraConsultaNoHorario(this)) {
-			throw new RegraNegocioException("O profissional já tem uma consulta nesse dia e horário.");
+			throw new AtendimentoIndisponivelException("O profissional já tem uma consulta nesse dia e horário.");
 		}
+		if (paciente.possuiOutroAtendimentoNoPeriodo(this, getInicio(), getFim())) {
+			throw new AtendimentoIndisponivelException("O paciente já possui outro atendimento nesse dia e horário.");
+		}
+	}
+
+	public LocalDateTime getInicio() {
+		return LocalDateTime.of(data, horario);
+	}
+
+	public LocalDateTime getFim() {
+		return getInicio().plus(DURACAO_PADRAO);
+	}
+
+	@Override
+	public boolean ocupaPeriodo(LocalDateTime inicio, LocalDateTime fim) {
+		if (!situacao.ocupaHorario()) {
+			return false;
+		}
+		return periodosSeSobrepoem(getInicio(), getFim(), inicio, fim);
+	}
+
+	@Override
+	public String getSituacaoAtual() {
+		return situacao.name();
 	}
 
 	public void confirmar() {

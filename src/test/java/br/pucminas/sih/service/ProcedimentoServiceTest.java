@@ -9,6 +9,7 @@ import br.pucminas.sih.dto.ProcedimentoRequest;
 import br.pucminas.sih.dto.ProcedimentoResponse;
 import br.pucminas.sih.exception.RecursoNaoEncontradoException;
 import br.pucminas.sih.exception.RegraNegocioException;
+import br.pucminas.sih.model.AreaCirurgica;
 import br.pucminas.sih.model.SituacaoProcedimento;
 import br.pucminas.sih.model.TipoCirurgia;
 import jakarta.persistence.EntityManager;
@@ -35,21 +36,26 @@ class ProcedimentoServiceTest {
 	private ProfissionalService profissionalService;
 
 	@Autowired
+	private SalaCirurgicaService salaCirurgicaService;
+
+	@Autowired
 	private EntityManager entityManager;
 
 	private Long pacienteId;
 	private Long cirurgiaoId;
 	private Long clinicoId;
+	private Long salaId;
 
 	@BeforeEach
 	void cadastrar() {
 		pacienteId = pacienteService.cadastrar(Dados.paciente("Ana Beatriz Moreira", "123.456.789-00")).id();
 		cirurgiaoId = profissionalService.cadastrarCirurgiao(Dados.cirurgiao("CRM-MG 51.334")).id();
 		clinicoId = profissionalService.cadastrarClinicoGeral(Dados.clinico("CRM-MG 38.207")).id();
+		salaId = salaCirurgicaService.cadastrar(Dados.sala("SC-01")).id();
 	}
 
 	private ProcedimentoRequest artroscopia(Long profissionalId, LocalDateTime previsto) {
-		return new ProcedimentoRequest(pacienteId, profissionalId, "Artroscopia de joelho", TipoCirurgia.ELETIVA, previsto, "Jejum de 8 horas");
+		return new ProcedimentoRequest(pacienteId, profissionalId, salaId, "Artroscopia de joelho", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, previsto, 120, "Jejum de 8 horas");
 	}
 
 	@Test

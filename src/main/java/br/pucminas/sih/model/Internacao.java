@@ -1,5 +1,7 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.AtendimentoIndisponivelException;
+import br.pucminas.sih.exception.QuartoSemVagasException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -55,10 +57,10 @@ public class Internacao extends Atendimento {
 	@Override
 	public void validarRealizacao() {
 		if (paciente.possuiInternacaoAtiva()) {
-			throw new RegraNegocioException("O paciente já possui uma internação ativa.");
+			throw new AtendimentoIndisponivelException("O paciente já possui uma internação ativa.");
 		}
 		if (!quarto.temVaga()) {
-			throw new RegraNegocioException("O quarto " + quarto.getNumero() + " já atingiu a capacidade máxima.");
+			throw new QuartoSemVagasException("O quarto " + quarto.getNumero() + " não possui vagas disponíveis.");
 		}
 		quarto.validarAcompanhante(comAcompanhante);
 	}
@@ -130,6 +132,20 @@ public class Internacao extends Atendimento {
 			periodo = "de " + dataEntrada.format(FORMATO_DATA) + " a " + dataEfetivaAlta.format(FORMATO_DATA);
 		}
 		return "Internação no quarto " + quarto.getNumero() + " " + periodo + " com " + profissional.getNome();
+	}
+
+	@Override
+	public TipoAtendimento getTipoAtendimento() {
+		return TipoAtendimento.INTERNACAO;
+	}
+
+	@Override
+	public String getSituacaoAtual() {
+		if (estaAtiva()) {
+			return "ATIVA";
+		} else {
+			return "FINALIZADA";
+		}
 	}
 
 	public Quarto getQuarto() {

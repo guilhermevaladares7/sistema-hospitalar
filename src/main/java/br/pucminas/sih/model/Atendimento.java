@@ -8,6 +8,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @MappedSuperclass
 public abstract class Atendimento {
@@ -48,6 +49,22 @@ public abstract class Atendimento {
 	public abstract LocalDate getDataReferencia();
 
 	public abstract String getResumo();
+
+	public abstract TipoAtendimento getTipoAtendimento();
+
+	public abstract String getSituacaoAtual();
+
+	public boolean ocupaPeriodo(LocalDateTime inicio, LocalDateTime fim) {
+		return false;
+	}
+
+	protected static boolean periodosSeSobrepoem(LocalDateTime inicio, LocalDateTime fim, LocalDateTime outroInicio, LocalDateTime outroFim) {
+		if (inicio.isBefore(outroFim) && outroInicio.isBefore(fim)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
 
 	public Long getId() {
 		return id;

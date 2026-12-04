@@ -8,6 +8,7 @@ import br.pucminas.sih.dto.EnderecoRequest;
 import br.pucminas.sih.dto.EnfermariaRequest;
 import br.pucminas.sih.dto.EspecialistaRequest;
 import br.pucminas.sih.dto.PacienteRequest;
+import br.pucminas.sih.dto.SalaCirurgicaRequest;
 import br.pucminas.sih.dto.UtiRequest;
 import br.pucminas.sih.model.AreaCirurgica;
 import br.pucminas.sih.model.Especialidade;
@@ -42,6 +43,10 @@ class Dados {
 
 	static CirurgiaoRequest cirurgiao(String registro) {
 		return new CirurgiaoRequest("Dr. Marcos Vinícius Prado", registro, AreaCirurgica.ORTOPEDICA, "(31) 3290-1003", "marcos.prado@sih.com.br", quartaDas(13, 18));
+	}
+
+	static SalaCirurgicaRequest sala(String numero) {
+		return new SalaCirurgicaRequest(numero, 5);
 	}
 
 	static EnfermariaRequest enfermaria(String numero, int leitos) {

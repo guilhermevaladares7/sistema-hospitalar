@@ -41,9 +41,18 @@ public class Cirurgiao extends ProfissionalSaude {
 	}
 
 	@Override
+	public boolean habilitadoPara(AreaCirurgica areaCirurgica) {
+		if (this.areaCirurgica == areaCirurgica) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	@Override
 	public boolean possuiOutroProcedimentoNoHorario(ProcedimentoCirurgico procedimento) {
 		for (ProcedimentoCirurgico outro : procedimentos) {
-			if (outro != procedimento && outro.conflitaCom(procedimento.getDataHoraPrevista())) {
+			if (outro != procedimento && outro.ocupaPeriodo(procedimento.getDataHoraPrevista(), procedimento.getFimPrevisto())) {
 				return true;
 			}
 		}

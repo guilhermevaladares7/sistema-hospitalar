@@ -1,5 +1,6 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.QuartoSemVagasException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -101,6 +102,10 @@ public abstract class Quarto {
 		return ocupacao;
 	}
 
+	public int getVagasDisponiveis() {
+		return getCapacidadeMaxima() - getOcupacaoAtual();
+	}
+
 	public boolean temVaga() {
 		if (getOcupacaoAtual() < getCapacidadeMaxima()) {
 			return true;
@@ -111,7 +116,7 @@ public abstract class Quarto {
 
 	public void ocupar(Internacao internacao) {
 		if (!temVaga()) {
-			throw new RegraNegocioException("O quarto " + numero + " já atingiu a capacidade máxima.");
+			throw new QuartoSemVagasException("O quarto " + numero + " não possui vagas disponíveis.");
 		}
 		validarAcompanhante(internacao.isComAcompanhante());
 		internacoes.add(internacao);

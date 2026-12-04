@@ -19,6 +19,7 @@ public record QuartoResponse(
 		SituacaoQuarto situacao,
 		int capacidadeMaxima,
 		int ocupacaoAtual,
+		int vagasDisponiveis,
 		boolean permiteAcompanhante,
 		TipoLeito tipoLeito,
 		Boolean possuiIsolamento,
@@ -38,7 +39,7 @@ public record QuartoResponse(
 		if (quarto.permiteAcompanhante()) {
 			valorDiariaComAcompanhante = quarto.calcularDiaria(true);
 		}
-		return new QuartoResponse(quarto.getId(), quarto.getTipo(), quarto.getNumero(), quarto.getAndar(), quarto.getValorBaseDiaria(), quarto.isPossuiArCondicionado(), quarto.isPossuiBanheiroPrivativo(), quarto.getSituacao(), quarto.getCapacidadeMaxima(), quarto.getOcupacaoAtual(), quarto.permiteAcompanhante(), tipoLeito, possuiIsolamento, quarto.calcularDiaria(false), valorDiariaComAcompanhante);
+		return new QuartoResponse(quarto.getId(), quarto.getTipo(), quarto.getNumero(), quarto.getAndar(), quarto.getValorBaseDiaria(), quarto.isPossuiArCondicionado(), quarto.isPossuiBanheiroPrivativo(), quarto.getSituacao(), quarto.getCapacidadeMaxima(), quarto.getOcupacaoAtual(), quarto.getVagasDisponiveis(), quarto.permiteAcompanhante(), tipoLeito, possuiIsolamento, quarto.calcularDiaria(false), valorDiariaComAcompanhante);
 	}
 
 }

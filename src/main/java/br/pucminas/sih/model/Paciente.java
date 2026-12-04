@@ -1,11 +1,12 @@
 package br.pucminas.sih.model;
 
-import br.pucminas.sih.exception.RegraNegocioException;
+import br.pucminas.sih.exception.AtendimentoIndisponivelException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +55,7 @@ public class Paciente extends Pessoa {
 
 	public void adicionarInternacao(Internacao internacao) {
 		if (possuiInternacaoAtiva()) {
-			throw new RegraNegocioException("O paciente já possui uma internação ativa.");
+			throw new AtendimentoIndisponivelException("O paciente já possui uma internação ativa.");
 		}
 		internacoes.add(internacao);
 	}
@@ -70,6 +71,15 @@ public class Paciente extends Pessoa {
 	public boolean possuiInternacaoAtiva() {
 		for (Internacao internacao : internacoes) {
 			if (internacao.estaAtiva()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean possuiOutroAtendimentoNoPeriodo(Atendimento atual, LocalDateTime inicio, LocalDateTime fim) {
+		for (Atendimento atendimento : getHistorico().getAtendimentos()) {
+			if (atendimento != atual && atendimento.ocupaPeriodo(inicio, fim)) {
 				return true;
 			}
 		}

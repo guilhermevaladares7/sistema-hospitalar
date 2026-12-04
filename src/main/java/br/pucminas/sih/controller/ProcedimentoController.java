@@ -40,7 +40,7 @@ public class ProcedimentoController {
 		if (situacao != null) {
 			return ResponseEntity.ok(procedimentoService.listarPorSituacao(situacao));
 		}
-		return ResponseEntity.ok(procedimentoService.listarPorSituacao(SituacaoProcedimento.AGENDADO));
+		return ResponseEntity.ok(procedimentoService.listar());
 	}
 
 	@GetMapping("/{id}")

@@ -88,6 +88,16 @@ public class AtendimentoEmergencia extends Atendimento {
 		return "Emergência de prioridade " + prioridade + " em " + dataHoraChegada.format(FORMATO_DATA_HORA) + " com " + profissional.getNome();
 	}
 
+	@Override
+	public TipoAtendimento getTipoAtendimento() {
+		return TipoAtendimento.EMERGENCIA;
+	}
+
+	@Override
+	public String getSituacaoAtual() {
+		return situacao.name();
+	}
+
 	public Prioridade getPrioridade() {
 		return prioridade;
 	}

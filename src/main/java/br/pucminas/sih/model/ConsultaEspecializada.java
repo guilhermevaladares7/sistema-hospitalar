@@ -1,5 +1,6 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.ProfissionalIncompativelException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
@@ -34,9 +35,14 @@ public class ConsultaEspecializada extends Consulta {
 	}
 
 	@Override
+	public TipoAtendimento getTipoAtendimento() {
+		return TipoAtendimento.CONSULTA_ESPECIALIZADA;
+	}
+
+	@Override
 	public void validarRealizacao() {
 		if (!profissional.atuaEm(especialidade)) {
-			throw new RegraNegocioException("O profissional " + profissional.getNome() + " não é especialista em " + especialidade + ".");
+			throw new ProfissionalIncompativelException("O profissional " + profissional.getNome() + " não é especialista em " + especialidade + ".");
 		}
 		validarHorarioNaAgenda();
 	}
