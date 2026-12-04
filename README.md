@@ -60,15 +60,17 @@ src/main/java/br/pucminas/sih
 ├── repository     acesso ao banco com Spring Data JPA
 ├── model          classes de domínio e regras de negócio
 ├── dto            formato do JSON de entrada (Request) e de saída (Response)
+├── filtro         interfaces funcionais de critério, classificação e ordenação
 ├── exception      exceções e tratamento global de erros
 └── config         carga de dados de exemplo no perfil h2 (CommandLineRunner)
 src/main/resources
-├── static                       telas do front-end (Sprint 1)
+├── static                       telas do front-end integradas à API (js/ com um script por tela)
 ├── application.properties       configuração do MySQL
 └── application-h2.properties    configuração do perfil h2
 src/test                         testes de domínio, repositórios, serviços e validação
 docs
 ├── SPRINT2_TPPM.pdf             enunciado da Sprint 2
+├── SPRINT3_TPPM.pdf             enunciado da Sprint 3
 ├── api/requisicoes.http         exemplos de todas as requisições (REST Client)
 ├── diagrama-de-classes
 └── cartoes-crc
@@ -99,7 +101,7 @@ As diferenças entre as categorias são feitas por polimorfismo: métodos como `
 | `ConsultaRotina` | O profissional precisa ser clínico geral, atender nesse dia e horário e não ter outra consulta no mesmo horário |
 | `ConsultaEspecializada` | O profissional precisa ser especialista da mesma especialidade da consulta, com a mesma checagem de agenda |
 | `AtendimentoEmergencia` | Não depende de agenda. Só pode ser iniciado se estiver aguardando avaliação |
-| `ProcedimentoCirurgico` | O profissional precisa ser cirurgião e não pode ter outro procedimento no mesmo horário previsto |
+| `ProcedimentoCirurgico` | O profissional precisa ser cirurgião habilitado na área do procedimento, e nem o cirurgião, nem a sala cirúrgica, nem o paciente podem estar ocupados no período previsto |
 | `Internacao` | O paciente não pode ter outra internação ativa, e o quarto precisa ter vaga e aceitar acompanhante, se pedido |
 
 `ConsultaRotina` e `ConsultaEspecializada` herdam de `Consulta` (data, horário, motivo e situação), persistidas em `SINGLE_TABLE` com a coluna `modalidade`.
@@ -145,16 +147,69 @@ A situação do quarto (`DISPONIVEL` ou `OCUPADO`) é atualizada automaticamente
 | Consulta de rotina só com clínico geral | `ConsultaRotina.validarRealizacao()` |
 | Consulta especializada só com especialista da mesma área | `ConsultaEspecializada.validarRealizacao()` e `Especialista.atuaEm()` |
 | Profissional sem dois atendimentos no mesmo horário | `Consulta.validarHorarioNaAgenda()` e `ProfissionalSaude.possuiOutraConsultaNoHorario()` |
+| Paciente sem dois atendimentos simultâneos | `Paciente.possuiOutroAtendimentoNoPeriodo()` e `Atendimento.ocupaPeriodo()` |
+| Sala cirúrgica sem duas reservas no mesmo período | `SalaCirurgica.reservar()` e `SalaCirurgica.possuiOutraReservaNoPeriodo()` |
+| Procedimento só com cirurgião habilitado na área | `Cirurgiao.habilitadoPara()` |
 | Consulta só dentro da disponibilidade do profissional | `Disponibilidade.contem()` e `ProfissionalSaude.atendeNoHorario()` |
 | Transições de situação da consulta | `SituacaoConsulta.podeMudarPara()` |
 | Fila de emergência por prioridade e chegada | `AtendimentoEmergencia.ORDEM_DE_ATENDIMENTO` |
 | Procedimento não conclui sem iniciar | `SituacaoProcedimento.podeMudarPara()` |
-| Procedimento só com cirurgião e sem conflito de horário | `ProcedimentoCirurgico.validarRealizacao()` |
+| Procedimento só com cirurgião e sem conflito de período | `ProcedimentoCirurgico.validarRealizacao()` |
 | Encaminhamento só de consulta de rotina concluída do próprio clínico | `ProfissionalSaude.encaminhar()` |
-| Quarto não ultrapassa a capacidade | `Quarto.temVaga()` e `Internacao.validarRealizacao()` |
+| Internação só com vaga e sem ultrapassar a capacidade | `Quarto.ocupar()`, `Quarto.temVaga()` e `Internacao.validarRealizacao()` |
+| Alta libera a vaga e atualiza a situação do quarto | `Internacao.darAlta()` e `Quarto.liberar()` |
+| Histórico guarda entrada, saída e quarto da internação | `Internacao.getResumo()` e `HistoricoMedico` |
 | Acompanhante só em quarto que permite | `Quarto.validarAcompanhante()` |
 | Paciente sem duas internações ativas | `Paciente.adicionarInternacao()` |
 | Histórico com todos os atendimentos do paciente | `HistoricoMedico` |
+
+## Sprint 3 — regras, filtros e indicadores
+
+### Agendamento
+
+Toda modalidade sabe o período que ocupa (`Atendimento.ocupaPeriodo(inicio, fim)`): a consulta ocupa 30 minutos a partir do horário, o procedimento ocupa da data prevista até `dataHoraPrevista + duracaoPrevistaMinutos`. Com isso o sistema impede:
+
+- o profissional com dois atendimentos ao mesmo tempo;
+- o paciente com dois atendimentos simultâneos (consulta e procedimento, por exemplo);
+- a mesma sala cirúrgica reservada duas vezes no mesmo período (`SalaCirurgica`, nova entidade);
+- consulta especializada com especialista de outra área, e procedimento com cirurgião de outra área cirúrgica.
+
+### Internação
+
+A internação só é registrada se o quarto tiver vaga. A ocupação nunca passa da capacidade, a alta libera a vaga e devolve o quarto para `DISPONIVEL`, e o histórico do paciente guarda a data de entrada, a data de saída e o quarto.
+
+### Exceções personalizadas
+
+Todas herdam de `RegraNegocioException` e são convertidas pelo `RestExceptionHandler`:
+
+| Exceção | Quando é lançada | Status |
+|---|---|---|
+| `AtendimentoIndisponivelException` | Profissional, paciente ou sala já ocupados no período, horário fora da agenda ou paciente com internação ativa | 409 |
+| `ProfissionalIncompativelException` | Profissional sem a categoria, especialidade ou área cirúrgica exigida | 422 |
+| `QuartoSemVagasException` | Internação em quarto sem vagas | 409 |
+
+### Filtros com interfaces funcionais
+
+O pacote `filtro` evita um método por critério. Um filtro é um `Criterio<T>` (interface funcional, com `e`, `ou`, `negar` e `todos` para combinar), uma ordenação é um `Comparator` guardado em um enum e um agrupamento é um `Classificador<T, K>`. A classe `Selecao` aplica tudo com Streams:
+
+| Interface / classe | Papel |
+|---|---|
+| `Criterio<T>` | Testa se um objeto atende ao filtro, e combina filtros |
+| `Classificador<T, K>` | Extrai a chave usada para contar ou agrupar |
+| `Selecao` | `filtrar`, `ordenar`, `contar`, `contarPor` e `converter` |
+| `CriteriosAtendimento` | `doPaciente`, `doProfissional`, `naSituacao`, `daModalidade`, `naData`, `noPeriodo` |
+| `CriteriosQuarto` | `comVaga`, `naSituacao`, `doTipo`, `noAndar`, `aceitaAcompanhante` |
+| `OrdenacaoAtendimento` / `OrdenacaoEmergencia` | Ordens disponíveis (mais recentes, paciente, prioridade, chegada...) |
+
+Os services montam o critério com os parâmetros recebidos e chamam um único `listar(Criterio)`, então qualquer combinação de filtros funciona sem métodos novos.
+
+### Indicadores
+
+O `IndicadorService` calcula consultas realizadas em um período, atendimentos por modalidade, quartos disponíveis e ocupados e atendimentos por profissional, todos com `Selecao.contar` e `Selecao.contarPor`.
+
+### Front-end
+
+As telas em `src/main/resources/static` consomem a API com `fetch` (`js/api.js` concentra as chamadas e a formatação). Há telas de dashboard, indicadores, pacientes, profissionais, quartos, todos os atendimentos, consultas (com grade de horários livres), emergências, procedimentos e salas cirúrgicas, internações (com alta) e histórico do paciente. As mensagens de erro das regras de negócio aparecem na própria tela.
 
 ## Tratamento de erros
 
@@ -163,6 +218,8 @@ O `RestExceptionHandler` (`@RestControllerAdvice`) converte as exceções em res
 | Situação | Status |
 |---|---|
 | Regra de negócio violada (`RegraNegocioException`) | 400 |
+| Atendimento indisponível ou quarto sem vagas | 409 |
+| Profissional incompatível | 422 |
 | Dados inválidos na requisição (Bean Validation) | 400 |
 | JSON mal formatado ou parâmetro inválido | 400 |
 | Recurso não encontrado (`RecursoNaoEncontradoException`) | 404 |
@@ -181,6 +238,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | GET | `/pacientes?cpf=000.000.000-00` | Busca por CPF |
 | GET | `/pacientes/{id}` | Busca por id |
 | GET | `/pacientes/{id}/historico` | Histórico de atendimentos e encaminhamentos |
+| GET | `/pacientes/{id}/atendimentos` | Todos os atendimentos do paciente, do mais recente ao mais antigo |
 
 ### Profissionais
 
@@ -201,7 +259,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | POST | `/consultas/rotina` | Agenda uma consulta de rotina |
 | POST | `/consultas/especializada` | Agenda uma consulta especializada |
 | GET | `/consultas` | Lista as consultas |
-| GET | `/consultas?data=2026-11-11` | Lista por data |
+| GET | `/consultas?data=2026-11-11&profissionalId=1&pacienteId=1&situacao=AGENDADA` | Filtros combináveis por data, profissional, paciente e situação |
 | GET | `/consultas/{id}` | Busca por id |
 | PATCH | `/consultas/{id}/confirmar` | Confirma |
 | PATCH | `/consultas/{id}/iniciar` | Inicia o atendimento |
@@ -216,7 +274,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 |---|---|---|
 | POST | `/emergencias` | Abre um atendimento de emergência |
 | GET | `/emergencias?aguardando=true` | Fila de espera ordenada por prioridade e chegada |
-| GET | `/emergencias?situacao=EM_ATENDIMENTO` | Lista por situação |
+| GET | `/emergencias?situacao=EM_ATENDIMENTO&ordem=CHEGADA` | Lista por situação, ordenada por `PRIORIDADE` (padrão), `CHEGADA` ou `PACIENTE` |
 | GET | `/emergencias/{id}` | Busca por id |
 | PATCH | `/emergencias/{id}/iniciar` | Inicia o atendimento |
 | PATCH | `/emergencias/{id}/concluir` | Conclui (com observações) |
@@ -226,6 +284,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/procedimentos` | Agenda um procedimento |
+| GET | `/procedimentos` | Lista os procedimentos |
 | GET | `/procedimentos?situacao=AGENDADO` | Lista por situação |
 | GET | `/procedimentos?cirurgiaoId={id}` | Procedimentos realizados por um cirurgião |
 | GET | `/procedimentos/{id}` | Busca por id |
@@ -239,7 +298,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 |---|---|---|
 | POST | `/internacoes` | Registra uma internação |
 | GET | `/internacoes` | Lista as internações |
-| GET | `/internacoes?ativas=true` | Lista só as ativas |
+| GET | `/internacoes?ativas=true&pacienteId=1&quartoId=2` | Filtros combináveis: só ativas, por paciente e por quarto |
 | GET | `/internacoes/{id}` | Busca por id |
 | PATCH | `/internacoes/{id}/alta` | Dá alta (com a data da alta) |
 
@@ -251,13 +310,40 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | POST | `/quartos/apartamentos` | Cadastra um apartamento |
 | POST | `/quartos/utis` | Cadastra uma UTI |
 | GET | `/quartos` | Lista os quartos |
-| GET | `/quartos?disponiveis=true` | Lista só os disponíveis |
+| GET | `/quartos?disponiveis=true&tipo=ENFERMARIA&andar=2&comAcompanhante=true` | Filtros combináveis: com vaga, tipo, andar e acompanhante |
 | GET | `/quartos/{id}` | Busca por id |
+
+### Salas cirúrgicas
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/salas-cirurgicas` | Cadastra uma sala |
+| GET | `/salas-cirurgicas` | Lista as salas |
+| GET | `/salas-cirurgicas?livresEm=2026-11-12T13:30&duracaoMinutos=120` | Salas livres no período |
+| GET | `/salas-cirurgicas/{id}` | Busca por id |
+
+### Atendimentos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/atendimentos` | Todas as modalidades juntas |
+| GET | `/atendimentos?pacienteId=&profissionalId=&modalidade=&situacao=&inicio=&fim=&ordem=` | Qualquer combinação de filtros; `ordem` aceita `MAIS_RECENTES`, `MAIS_ANTIGOS`, `PACIENTE`, `PROFISSIONAL` e `MODALIDADE` |
+
+### Indicadores
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/indicadores?inicio=2026-11-01&fim=2026-11-30` | Todos os indicadores (sem datas, usa o mês atual) |
+| GET | `/indicadores/consultas-realizadas?inicio=&fim=` | Consultas concluídas no período |
+| GET | `/indicadores/atendimentos-por-modalidade` | Quantidade por modalidade |
+| GET | `/indicadores/quartos` | Quartos disponíveis e ocupados |
+| GET | `/indicadores/atendimentos-por-profissional` | Quantidade por profissional |
 
 Ao subir com o perfil `h2`, um `CommandLineRunner` cadastra dados de exemplo quando o banco está vazio (fica desligado nos testes e no MySQL).
 
 ## Documentação
 
 - [Enunciado da Sprint 2](docs/SPRINT2_TPPM.pdf)
+- [Enunciado da Sprint 3](docs/SPRINT3_TPPM.pdf)
 - [Diagrama de classes](docs/diagrama-de-classes/diagrama-classes.png)
 - [Cartões CRC](docs/cartoes-crc/Cartões%20CRC.pdf)

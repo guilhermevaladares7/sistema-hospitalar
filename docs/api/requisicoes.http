@@ -403,6 +403,28 @@ Content-Type: application/json
 }
 
 ### ==================================================================
+### SALAS CIRÚRGICAS
+### ==================================================================
+
+### Cadastrar sala cirúrgica (201 Created + Location)
+POST {{host}}/salas-cirurgicas
+Content-Type: application/json
+
+{
+  "numero": "SC-01",
+  "andar": 5
+}
+
+### Listar salas cirúrgicas
+GET {{host}}/salas-cirurgicas
+
+### Listar salas livres em um período (filtro)
+GET {{host}}/salas-cirurgicas?livresEm=2026-11-12T13:30:00&duracaoMinutos=120
+
+### Buscar sala por id
+GET {{host}}/salas-cirurgicas/1
+
+### ==================================================================
 ### PROCEDIMENTOS CIRÚRGICOS
 ### ==================================================================
 
@@ -413,9 +435,12 @@ Content-Type: application/json
 {
   "pacienteId": 1,
   "cirurgiaoId": 3,
+  "salaCirurgicaId": 1,
   "descricao": "Artroscopia de joelho",
   "tipoCirurgia": "ELETIVA",
+  "areaCirurgica": "ORTOPEDICA",
   "dataHoraPrevista": "2026-11-12T13:30:00",
+  "duracaoPrevistaMinutos": 120,
   "observacoesPreOperatorias": "Jejum de 8 horas."
 }
 
@@ -450,3 +475,144 @@ PATCH {{host}}/procedimentos/1/cancelar
 
 ### ERRO: procedimento inexistente (404 Not Found)
 GET {{host}}/procedimentos/9999
+
+### ==================================================================
+### SPRINT 3 - REGRAS DE AGENDAMENTO E INTERNAÇÃO
+### ==================================================================
+
+### ERRO: profissional já ocupado no horário (409 Conflict - AtendimentoIndisponivelException)
+POST {{host}}/consultas/rotina
+Content-Type: application/json
+
+{
+  "pacienteId": 2,
+  "profissionalId": 1,
+  "data": "2026-11-11",
+  "horario": "09:00",
+  "motivo": "Mesmo horário de outra consulta do profissional"
+}
+
+### ERRO: paciente com dois atendimentos simultâneos (409 Conflict - AtendimentoIndisponivelException)
+POST {{host}}/consultas/especializada
+Content-Type: application/json
+
+{
+  "pacienteId": 1,
+  "profissionalId": 2,
+  "especialidade": "CARDIOLOGIA",
+  "data": "2026-11-11",
+  "horario": "09:00",
+  "motivo": "Paciente já tem consulta nesse horário"
+}
+
+### ERRO: especialista de outra área (422 Unprocessable Content - ProfissionalIncompativelException)
+POST {{host}}/consultas/especializada
+Content-Type: application/json
+
+{
+  "pacienteId": 1,
+  "profissionalId": 2,
+  "especialidade": "ORTOPEDIA",
+  "data": "2026-11-11",
+  "horario": "11:00",
+  "motivo": "Especialidade incompatível"
+}
+
+### ERRO: cirurgião e sala já reservados no período (409 Conflict - AtendimentoIndisponivelException)
+POST {{host}}/procedimentos
+Content-Type: application/json
+
+{
+  "pacienteId": 2,
+  "cirurgiaoId": 3,
+  "salaCirurgicaId": 1,
+  "descricao": "Outro procedimento na mesma sala",
+  "tipoCirurgia": "ELETIVA",
+  "areaCirurgica": "ORTOPEDICA",
+  "dataHoraPrevista": "2026-11-12T14:00:00",
+  "duracaoPrevistaMinutos": 60
+}
+
+### ERRO: cirurgião de outra área (422 Unprocessable Content - ProfissionalIncompativelException)
+POST {{host}}/procedimentos
+Content-Type: application/json
+
+{
+  "pacienteId": 2,
+  "cirurgiaoId": 3,
+  "salaCirurgicaId": 2,
+  "descricao": "Revascularização",
+  "tipoCirurgia": "ELETIVA",
+  "areaCirurgica": "CARDIOVASCULAR",
+  "dataHoraPrevista": "2026-11-20T08:00:00",
+  "duracaoPrevistaMinutos": 240
+}
+
+### ERRO: quarto sem vagas (409 Conflict - QuartoSemVagasException)
+POST {{host}}/internacoes
+Content-Type: application/json
+
+{
+  "pacienteId": 2,
+  "profissionalId": 2,
+  "quartoId": 2,
+  "dataEntrada": "2026-11-05",
+  "dataPrevistaAlta": "2026-11-07",
+  "comAcompanhante": false
+}
+
+### ==================================================================
+### ATENDIMENTOS (FILTROS COM INTERFACES FUNCIONAIS)
+### ==================================================================
+
+### Todos os atendimentos (consultas, emergências, procedimentos e internações)
+GET {{host}}/atendimentos
+
+### Atendimentos de um paciente
+GET {{host}}/pacientes/1/atendimentos
+
+### Atendimentos por paciente, modalidade e período (critérios combinados)
+GET {{host}}/atendimentos?pacienteId=1&modalidade=CONSULTA_ROTINA&inicio=2026-11-01&fim=2026-11-30
+
+### Atendimentos de um profissional por situação, ordenados por paciente
+GET {{host}}/atendimentos?profissionalId=1&situacao=AGENDADA&ordem=PACIENTE
+
+### Consultas de um profissional
+GET {{host}}/consultas?profissionalId=1
+
+### Consultas por situação
+GET {{host}}/consultas?situacao=CONCLUIDA
+
+### Quartos com vaga, por tipo e andar
+GET {{host}}/quartos?disponiveis=true&tipo=ENFERMARIA&andar=2
+
+### Quartos que aceitam acompanhante
+GET {{host}}/quartos?comAcompanhante=true
+
+### Emergências ordenadas por prioridade
+GET {{host}}/emergencias?ordem=PRIORIDADE
+
+### Emergências por ordem de chegada
+GET {{host}}/emergencias?situacao=AGUARDANDO_AVALIACAO&ordem=CHEGADA
+
+### ==================================================================
+### INDICADORES
+### ==================================================================
+
+### Todos os indicadores do período (sem datas: mês atual)
+GET {{host}}/indicadores?inicio=2026-11-01&fim=2026-11-30
+
+### Consultas realizadas no período
+GET {{host}}/indicadores/consultas-realizadas?inicio=2026-11-01&fim=2026-11-30
+
+### Atendimentos por modalidade
+GET {{host}}/indicadores/atendimentos-por-modalidade
+
+### Quartos disponíveis x ocupados
+GET {{host}}/indicadores/quartos
+
+### Atendimentos por profissional
+GET {{host}}/indicadores/atendimentos-por-profissional
+
+### ERRO: período invertido (400 Bad Request - regra de negócio)
+GET {{host}}/indicadores/consultas-realizadas?inicio=2026-11-30&fim=2026-11-01
