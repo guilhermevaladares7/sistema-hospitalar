@@ -211,6 +211,35 @@ O `IndicadorService` calcula consultas realizadas em um período, atendimentos p
 
 As telas em `src/main/resources/static` consomem a API com `fetch` (`js/api.js` concentra as chamadas e a formatação). Há telas de dashboard, indicadores, pacientes, profissionais, quartos, todos os atendimentos, consultas (com grade de horários livres), emergências, procedimentos e salas cirúrgicas, internações (com alta) e histórico do paciente. As mensagens de erro das regras de negócio aparecem na própria tela.
 
+## Decisões de projeto
+
+### Por que MySQL
+
+Os dados do sistema são fortemente relacionados: pacientes, profissionais, atendimentos, quartos e salas cirúrgicas se referenciam o tempo todo. Um banco relacional garante:
+
+- **Integridade referencial**: chaves estrangeiras impedem, por exemplo, uma internação apontando para um quarto que não existe.
+- **Unicidade**: restrições `UNIQUE` garantem que não existam dois pacientes com o mesmo CPF nem dois profissionais com o mesmo registro profissional.
+- **Transações**: o agendamento de consultas e procedimentos e a internação (que ocupa uma vaga do quarto) são gravados de forma atômica; se uma regra falhar no meio da operação, nada fica salvo pela metade.
+- **Integração com o Spring Data JPA**: o mapeamento das entidades, a herança e os repositories funcionam diretamente sobre o MySQL, sem código de acesso a dados escrito à mão.
+
+O H2 é usado apenas nos testes automatizados (em memória, recriado a cada execução) e no perfil `h2` de demonstração, para rodar o sistema sem precisar instalar o MySQL.
+
+### Por que as exceções personalizadas estendem `RuntimeException`
+
+`AtendimentoIndisponivelException`, `ProfissionalIncompativelException` e `QuartoSemVagasException` estendem `RegraNegocioException`, que estende `RuntimeException`:
+
+- **Rollback automático**: o `@Transactional` do Spring desfaz a transação quando uma exceção não verificada é lançada, então uma regra violada no meio do agendamento ou da internação não deixa dados inconsistentes no banco.
+- **Tratamento centralizado**: as exceções atravessam service e controller sem `throws` nem `try/catch` espalhados e são convertidas em resposta HTTP (409 ou 422) num único lugar, o `RestExceptionHandler`.
+- **Natureza do erro**: são violações de regra de negócio que o cliente corrige mudando a requisição (outro horário, outro quarto, outro profissional), e não falhas de infraestrutura das quais o código precise se recuperar.
+
+### Interfaces funcionais `Criterio` e `Classificador`
+
+`Criterio<T>` e `Classificador<T, K>` são interfaces funcionais do próprio domínio, equivalentes a `Predicate<T>` e `Function<T, K>` do Java. Foram criadas com nomes em português para deixar as regras de filtro legíveis (`criterio.atende(consulta)`, `classificador.classificar(atendimento)`).
+
+- `Criterio` permite compor filtros com `e`, `ou` e `negar`, combinando critérios simples em vez de escrever um método para cada combinação de filtros.
+- `Classificador` agrupa e converte itens, usado nos indicadores (`Selecao.contarPor`) e na conversão para os DTOs (`Selecao.converter`).
+- `Selecao` concentra as operações genéricas de filtrar, ordenar e contar, reaproveitadas pelos services de listagem e de indicadores.
+
 ## Tratamento de erros
 
 O `RestExceptionHandler` (`@RestControllerAdvice`) converte as exceções em respostas JSON com status, mensagem e detalhes:
