@@ -331,7 +331,7 @@ Content-Type: application/json
   "motivo": "Investigar sopro cardíaco"
 }
 
-### ERRO: agendar fora da disponibilidade (400 Bad Request - regra de negócio)
+### ERRO: agendar fora da disponibilidade (409 Conflict - AtendimentoIndisponivelException)
 POST {{host}}/consultas/rotina
 Content-Type: application/json
 
