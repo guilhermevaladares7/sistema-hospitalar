@@ -3,6 +3,7 @@ package br.pucminas.sih.service;
 import br.pucminas.sih.dto.AltaRequest;
 import br.pucminas.sih.dto.InternacaoRequest;
 import br.pucminas.sih.dto.InternacaoResponse;
+import br.pucminas.sih.dto.ObservacoesRequest;
 import br.pucminas.sih.filtro.Criterio;
 import br.pucminas.sih.filtro.CriteriosAtendimento;
 import br.pucminas.sih.filtro.Selecao;
@@ -42,6 +43,7 @@ public class InternacaoService {
 		ProfissionalSaude profissional = profissionalSaudeRepository.buscarPorId(request.profissionalId());
 		Quarto quarto = quartoRepository.buscarPorId(request.quartoId());
 		Internacao internacao = new Internacao(paciente, profissional, quarto, request.dataEntrada(), request.dataPrevistaAlta(), request.comAcompanhante());
+		internacao.registrarObservacao(request.observacoes());
 		internacao.validarRealizacao();
 		quarto.ocupar(internacao);
 		paciente.adicionarInternacao(internacao);
@@ -53,7 +55,14 @@ public class InternacaoService {
 	@Transactional
 	public InternacaoResponse darAlta(Long id, AltaRequest request) {
 		Internacao internacao = internacaoRepository.buscarPorId(id);
-		internacao.darAlta(request.dataAlta());
+		internacao.darAlta(request.dataAlta(), request.observacoes());
+		return InternacaoResponse.de(internacao);
+	}
+
+	@Transactional
+	public InternacaoResponse registrarObservacao(Long id, ObservacoesRequest request) {
+		Internacao internacao = internacaoRepository.buscarPorId(id);
+		internacao.registrarEvolucao(request.observacoes());
 		return InternacaoResponse.de(internacao);
 	}
 

@@ -37,6 +37,9 @@ public abstract class Atendimento {
 	}
 
 	public void registrarObservacao(String texto) {
+		if (texto == null || texto.isBlank()) {
+			return;
+		}
 		if (observacoes == null || observacoes.isBlank()) {
 			observacoes = texto;
 		} else {

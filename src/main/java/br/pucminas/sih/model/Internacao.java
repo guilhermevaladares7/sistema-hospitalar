@@ -108,6 +108,21 @@ public class Internacao extends Atendimento {
 		quarto.liberar(this);
 	}
 
+	public void darAlta(LocalDate data, String observacoesAlta) {
+		darAlta(data);
+		registrarObservacao(observacoesAlta);
+	}
+
+	public void registrarEvolucao(String texto) {
+		if (!estaAtiva()) {
+			throw new RegraNegocioException("Não é possível registrar observações em uma internação já finalizada.");
+		}
+		if (texto == null || texto.isBlank()) {
+			throw new RegraNegocioException("A observação não pode ficar em branco.");
+		}
+		registrarObservacao(texto);
+	}
+
 	public long getDiasInternado() {
 		LocalDate fim;
 		if (estaAtiva()) {

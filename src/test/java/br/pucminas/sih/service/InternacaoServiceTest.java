@@ -2,12 +2,14 @@ package br.pucminas.sih.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.pucminas.sih.dto.AltaRequest;
 import br.pucminas.sih.dto.InternacaoRequest;
 import br.pucminas.sih.dto.InternacaoResponse;
+import br.pucminas.sih.dto.ObservacoesRequest;
 import br.pucminas.sih.exception.RecursoNaoEncontradoException;
 import br.pucminas.sih.exception.RegraNegocioException;
 import br.pucminas.sih.model.SituacaoQuarto;
@@ -113,6 +115,42 @@ class InternacaoServiceTest {
 		internacaoService.darAlta(registrada.id(), new AltaRequest(ENTRADA.plusDays(1)));
 
 		assertThrows(RegraNegocioException.class, () -> internacaoService.darAlta(registrada.id(), new AltaRequest(ENTRADA.plusDays(2))));
+	}
+
+	@Test
+	void registraObservacoesNaEntradaDuranteAInternacaoENaAlta() {
+		InternacaoResponse registrada = internacaoService.registrar(new InternacaoRequest(anaId, medicoId, enfermariaId, ENTRADA, ENTRADA.plusDays(3), false, "Internada para investigação de febre."));
+		internacaoService.registrarObservacao(registrada.id(), new ObservacoesRequest("Febre controlada com antitérmico."));
+		internacaoService.darAlta(registrada.id(), new AltaRequest(ENTRADA.plusDays(2), "Alta com retorno ambulatorial em 7 dias."));
+		limparContexto();
+
+		InternacaoResponse finalizada = internacaoService.buscar(registrada.id());
+
+		assertEquals("Internada para investigação de febre.", registrada.observacoes());
+		assertEquals("Internada para investigação de febre.\nFebre controlada com antitérmico.\nAlta com retorno ambulatorial em 7 dias.", finalizada.observacoes());
+		assertFalse(finalizada.ativa());
+	}
+
+	@Test
+	void observacoesSaoOpcionaisNaEntradaENaAlta() {
+		InternacaoResponse registrada = internacaoService.registrar(new InternacaoRequest(anaId, medicoId, enfermariaId, ENTRADA, ENTRADA.plusDays(3), false, " "));
+		internacaoService.darAlta(registrada.id(), new AltaRequest(ENTRADA.plusDays(1)));
+		limparContexto();
+
+		InternacaoResponse finalizada = internacaoService.buscar(registrada.id());
+
+		assertNull(registrada.observacoes());
+		assertNull(finalizada.observacoes());
+	}
+
+	@Test
+	void naoRegistraObservacaoEmInternacaoFinalizada() {
+		InternacaoResponse registrada = internacaoService.registrar(new InternacaoRequest(anaId, medicoId, enfermariaId, ENTRADA, ENTRADA.plusDays(2), false));
+		internacaoService.darAlta(registrada.id(), new AltaRequest(ENTRADA.plusDays(1)));
+
+		RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> internacaoService.registrarObservacao(registrada.id(), new ObservacoesRequest("Paciente estável.")));
+
+		assertEquals("Não é possível registrar observações em uma internação já finalizada.", erro.getMessage());
 	}
 
 	@Test

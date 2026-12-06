@@ -18,13 +18,14 @@ public record InternacaoResponse(
 		LocalDate dataPrevistaAlta,
 		LocalDate dataEfetivaAlta,
 		boolean comAcompanhante,
+		String observacoes,
 		boolean ativa,
 		long diasCobrados,
 		BigDecimal valorDiaria,
 		BigDecimal valorTotal) {
 
 	public static InternacaoResponse de(Internacao internacao) {
-		return new InternacaoResponse(internacao.getId(), internacao.getPaciente().getId(), internacao.getPaciente().getNome(), internacao.getProfissional().getId(), internacao.getProfissional().getNome(), internacao.getQuarto().getId(), internacao.getQuarto().getNumero(), internacao.getQuarto().getTipo(), internacao.getDataEntrada(), internacao.getDataPrevistaAlta(), internacao.getDataEfetivaAlta(), internacao.isComAcompanhante(), internacao.estaAtiva(), internacao.getDiasCobrados(), internacao.getValorDiaria(), internacao.getValorTotal());
+		return new InternacaoResponse(internacao.getId(), internacao.getPaciente().getId(), internacao.getPaciente().getNome(), internacao.getProfissional().getId(), internacao.getProfissional().getNome(), internacao.getQuarto().getId(), internacao.getQuarto().getNumero(), internacao.getQuarto().getTipo(), internacao.getDataEntrada(), internacao.getDataPrevistaAlta(), internacao.getDataEfetivaAlta(), internacao.isComAcompanhante(), internacao.getObservacoes(), internacao.estaAtiva(), internacao.getDiasCobrados(), internacao.getValorDiaria(), internacao.getValorTotal());
 	}
 
 }

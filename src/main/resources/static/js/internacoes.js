@@ -8,6 +8,14 @@ function correspondeBusca(internacao) {
 	return nomeConfere && quartoConfere;
 }
 
+function observacoesDe(internacao) {
+	if (internacao.observacoes) {
+		return `<br><small class="texto-suave" style="white-space:pre-line">${escapar(internacao.observacoes)}</small>`;
+	} else {
+		return "";
+	}
+}
+
 function mostrarInternacoes() {
 	const selecionadas = internacoes.filter(correspondeBusca);
 	const ativas = selecionadas.filter(i => i.ativa);
@@ -24,13 +32,13 @@ function mostrarInternacoes() {
 				acompanhante = '<br><small class="texto-suave">com acompanhante</small>';
 			}
 			return `<tr>
-				<td><a href="historico.html?id=${i.pacienteId}">${escapar(i.pacienteNome)}</a></td>
+				<td><a href="historico.html?id=${i.pacienteId}">${escapar(i.pacienteNome)}</a>${observacoesDe(i)}</td>
 				<td>${escapar(i.quartoNumero)}<br><small class="texto-suave">${rotulo(i.tipoQuarto)}</small></td>
 				<td>${escapar(i.profissionalNome)}</td>
 				<td>${formatarData(i.dataEntrada)}</td>
 				<td>${formatarData(i.dataPrevistaAlta)}</td>
 				<td>${formatarMoeda(i.valorDiaria)}${acompanhante}</td>
-				<td><button type="button" class="btn btn-sucesso btn-pequeno" data-id="${i.id}">Dar alta</button></td>
+				<td><div class="acoes-linha"><button type="button" class="btn btn-secundario btn-pequeno" data-acao="observacao" data-id="${i.id}">Observação</button><button type="button" class="btn btn-sucesso btn-pequeno" data-acao="alta" data-id="${i.id}">Dar alta</button></div></td>
 			</tr>`;
 		}).join("");
 	}
@@ -40,7 +48,7 @@ function mostrarInternacoes() {
 		corpoFinalizadas.innerHTML = linhaVazia(8, "Nenhuma internação finalizada.");
 	} else {
 		corpoFinalizadas.innerHTML = finalizadas.map(i => `<tr>
-			<td><a href="historico.html?id=${i.pacienteId}">${escapar(i.pacienteNome)}</a></td>
+			<td><a href="historico.html?id=${i.pacienteId}">${escapar(i.pacienteNome)}</a>${observacoesDe(i)}</td>
 			<td>${escapar(i.quartoNumero)}</td>
 			<td>${escapar(i.profissionalNome)}</td>
 			<td>${formatarData(i.dataEntrada)}</td>
@@ -73,9 +81,27 @@ async function darAlta(id) {
 	if (!data) {
 		return;
 	}
+	const observacoes = prompt("Observações da alta (opcional):", "");
+	if (observacoes === null) {
+		return;
+	}
 	try {
-		const internacao = await api.patch(`/internacoes/${id}/alta`, { dataAlta: data });
+		const internacao = await api.patch(`/internacoes/${id}/alta`, { dataAlta: data, observacoes: observacoes });
 		mostrarMensagem(`Alta registrada. Quarto ${internacao.quartoNumero} liberado. Total: ${formatarMoeda(internacao.valorTotal)}.`, "sucesso");
+		carregarInternacoes();
+	} catch (erro) {
+		mostrarErro(erro);
+	}
+}
+
+async function registrarObservacao(id) {
+	const texto = prompt("Observação sobre a evolução do paciente:", "");
+	if (!texto) {
+		return;
+	}
+	try {
+		await api.patch(`/internacoes/${id}/observacoes`, { observacoes: texto });
+		mostrarMensagem("Observação registrada.", "sucesso");
 		carregarInternacoes();
 	} catch (erro) {
 		mostrarErro(erro);
@@ -87,7 +113,12 @@ document.addEventListener("DOMContentLoaded", () => {
 	document.getElementById("filtro-quarto").addEventListener("change", mostrarInternacoes);
 	document.getElementById("tabela-ativas").addEventListener("click", evento => {
 		const botao = evento.target.closest("button[data-id]");
-		if (botao) {
+		if (!botao) {
+			return;
+		}
+		if (botao.dataset.acao === "observacao") {
+			registrarObservacao(botao.dataset.id);
+		} else {
 			darAlta(botao.dataset.id);
 		}
 	});

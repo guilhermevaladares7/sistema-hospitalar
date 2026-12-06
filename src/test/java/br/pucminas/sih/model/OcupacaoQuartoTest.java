@@ -132,6 +132,17 @@ class OcupacaoQuartoTest {
 	}
 
 	@Test
+	void evolucaoDaInternacaoNaoPodeFicarEmBranco() {
+		Internacao internacao = internar(ana, Fixtures.enfermaria("101", 4));
+
+		RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> internacao.registrarEvolucao(" "));
+		internacao.registrarEvolucao("Paciente estável.");
+
+		assertEquals("A observação não pode ficar em branco.", erro.getMessage());
+		assertEquals("Paciente estável.", internacao.getObservacoes());
+	}
+
+	@Test
 	void naoDaAltaDuasVezes() {
 		Internacao internacao = internar(ana, Fixtures.enfermaria("101", 4));
 		internacao.darAlta(ENTRADA.plusDays(1));

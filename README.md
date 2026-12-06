@@ -178,6 +178,8 @@ Toda modalidade sabe o período que ocupa (`Atendimento.ocupaPeriodo(inicio, fim
 
 A internação só é registrada se o quarto tiver vaga. A ocupação nunca passa da capacidade, a alta libera a vaga e devolve o quarto para `DISPONIVEL`, e o histórico do paciente guarda a data de entrada, a data de saída e o quarto.
 
+As observações da internação podem ser informadas no registro, durante a internação (`PATCH /internacoes/{id}/observacoes`) e na alta. Cada nova observação é acrescentada às anteriores, e uma internação finalizada não recebe novas observações.
+
 ### Exceções personalizadas
 
 Todas herdam de `RegraNegocioException` e são convertidas pelo `RestExceptionHandler`:
@@ -329,7 +331,8 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | GET | `/internacoes` | Lista as internações |
 | GET | `/internacoes?ativas=true&pacienteId=1&quartoId=2` | Filtros combináveis: só ativas, por paciente e por quarto |
 | GET | `/internacoes/{id}` | Busca por id |
-| PATCH | `/internacoes/{id}/alta` | Dá alta (com a data da alta) |
+| PATCH | `/internacoes/{id}/alta` | Dá alta (com a data da alta e observações opcionais) |
+| PATCH | `/internacoes/{id}/observacoes` | Registra uma observação sobre a evolução do paciente (só em internação ativa) |
 
 ### Quartos
 

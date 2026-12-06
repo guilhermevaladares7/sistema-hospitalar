@@ -102,8 +102,8 @@ public class DadosExemploRunner implements CommandLineRunner {
 		consultaService.iniciar(realizada.id());
 		consultaService.concluir(realizada.id(), new ObservacoesRequest("Pressão arterial controlada. Retorno em 6 meses."));
 
-		internar(carlos.id(), helena.id(), enfermaria.id(), LocalDate.now(), LocalDate.now().plusDays(5), false);
-		internar(thiago.id(), joao.id(), apartamento302.id(), LocalDate.now().minusDays(1), LocalDate.now().plusDays(3), false);
+		internar(carlos.id(), helena.id(), enfermaria.id(), LocalDate.now(), LocalDate.now().plusDays(5), false, "Internado para controle de arritmia. Monitorização cardíaca contínua.");
+		internar(thiago.id(), joao.id(), apartamento302.id(), LocalDate.now().minusDays(1), LocalDate.now().plusDays(3), false, "Quadro de desidratação. Hidratação venosa e repouso.");
 
 		procedimentoService.agendar(new ProcedimentoRequest(marina.id(), marcos.id(), sala1.id(), "Artroscopia de joelho", TipoCirurgia.ELETIVA, AreaCirurgica.ORTOPEDICA, proximaQuarta.atTime(14, 0), 120, "Jejum de 8 horas"));
 
@@ -162,8 +162,8 @@ public class DadosExemploRunner implements CommandLineRunner {
 		consultaService.agendarEspecializada(request);
 	}
 
-	private void internar(Long pacienteId, Long profissionalId, Long quartoId, LocalDate entrada, LocalDate previstaAlta, boolean comAcompanhante) {
-		InternacaoRequest request = new InternacaoRequest(pacienteId, profissionalId, quartoId, entrada, previstaAlta, comAcompanhante);
+	private void internar(Long pacienteId, Long profissionalId, Long quartoId, LocalDate entrada, LocalDate previstaAlta, boolean comAcompanhante, String observacoes) {
+		InternacaoRequest request = new InternacaoRequest(pacienteId, profissionalId, quartoId, entrada, previstaAlta, comAcompanhante, observacoes);
 		internacaoService.registrar(request);
 	}
 

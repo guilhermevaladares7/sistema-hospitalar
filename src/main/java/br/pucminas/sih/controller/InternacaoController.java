@@ -3,6 +3,7 @@ package br.pucminas.sih.controller;
 import br.pucminas.sih.dto.AltaRequest;
 import br.pucminas.sih.dto.InternacaoRequest;
 import br.pucminas.sih.dto.InternacaoResponse;
+import br.pucminas.sih.dto.ObservacoesRequest;
 import br.pucminas.sih.service.InternacaoService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -51,6 +52,11 @@ public class InternacaoController {
 	@PatchMapping("/{id}/alta")
 	public ResponseEntity<InternacaoResponse> darAlta(@PathVariable Long id, @RequestBody @Valid AltaRequest request) {
 		return ResponseEntity.ok(internacaoService.darAlta(id, request));
+	}
+
+	@PatchMapping("/{id}/observacoes")
+	public ResponseEntity<InternacaoResponse> registrarObservacao(@PathVariable Long id, @RequestBody @Valid ObservacoesRequest request) {
+		return ResponseEntity.ok(internacaoService.registrarObservacao(id, request));
 	}
 
 }

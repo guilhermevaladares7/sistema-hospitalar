@@ -57,7 +57,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 			quartoId: Number(dados.quartoId),
 			dataEntrada: dados.dataEntrada,
 			dataPrevistaAlta: dados.dataPrevistaAlta,
-			comAcompanhante: document.getElementById("acompanhante").checked
+			comAcompanhante: document.getElementById("acompanhante").checked,
+			observacoes: dados.observacoes
 		};
 		try {
 			await api.post("/internacoes", internacao);

@@ -327,7 +327,8 @@ Content-Type: application/json
   "quartoId": 2,
   "dataEntrada": "2026-11-05",
   "dataPrevistaAlta": "2026-11-10",
-  "comAcompanhante": true
+  "comAcompanhante": true,
+  "observacoes": "Internado para controle de arritmia."
 }
 
 ### Listar internações
@@ -339,12 +340,21 @@ GET {{host}}/internacoes?ativas=true
 ### Buscar internação por id
 GET {{host}}/internacoes/1
 
+### Registrar observação durante a internação (PATCH)
+PATCH {{host}}/internacoes/1/observacoes
+Content-Type: application/json
+
+{
+  "observacoes": "Ritmo cardíaco estável nas últimas 24 horas."
+}
+
 ### Dar alta (PATCH)
 PATCH {{host}}/internacoes/1/alta
 Content-Type: application/json
 
 {
-  "dataAlta": "2026-11-08"
+  "dataAlta": "2026-11-08",
+  "observacoes": "Alta com retorno ambulatorial em 7 dias."
 }
 
 ### ERRO: data prevista de alta antes da entrada (400 Bad Request - regra de negócio)
