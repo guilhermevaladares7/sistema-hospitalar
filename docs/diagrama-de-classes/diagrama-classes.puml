@@ -358,6 +358,16 @@ package model {
     OCUPADO
   }
 
+  enum TipoAtendimento {
+    CONSULTA_ROTINA
+    CONSULTA_ESPECIALIZADA
+    EMERGENCIA
+    PROCEDIMENTO_CIRURGICO
+    INTERNACAO
+    --
+    +getDescricao() : String
+  }
+
   ' ===================== HERANÇAS =====================
 
   Pessoa <|-- Paciente
@@ -412,6 +422,7 @@ package model {
   Quarto --> SituacaoQuarto
   Quarto ..> TipoQuarto
   Apartamento --> TipoLeito
+  Atendimento ..> TipoAtendimento
 
   note top of Pessoa
     Getters e setters omitidos
@@ -459,8 +470,47 @@ package filtro {
     +{static} converter(itens : List<T>, conversor : Classificador<T, R>) : List<R>
   }
 
+  class CriteriosAtendimento <<final>> {
+    +{static} doPaciente(pacienteId : Long) : Criterio<T>
+    +{static} doProfissional(profissionalId : Long) : Criterio<T>
+    +{static} naSituacao(situacao : String) : Criterio<T>
+    +{static} daModalidade(tipo : TipoAtendimento) : Criterio<T>
+    +{static} naData(data : LocalDate) : Criterio<T>
+    +{static} noPeriodo(inicio : LocalDate, fim : LocalDate) : Criterio<T>
+  }
+
+  class CriteriosQuarto <<final>> {
+    +{static} comVaga() : Criterio<Quarto>
+    +{static} naSituacao(situacao : SituacaoQuarto) : Criterio<Quarto>
+    +{static} doTipo(tipo : TipoQuarto) : Criterio<Quarto>
+    +{static} noAndar(andar : int) : Criterio<Quarto>
+    +{static} aceitaAcompanhante() : Criterio<Quarto>
+  }
+
+  enum OrdenacaoAtendimento {
+    MAIS_RECENTES
+    MAIS_ANTIGOS
+    PACIENTE
+    PROFISSIONAL
+    MODALIDADE
+    --
+    +getComparador() : Comparator<Atendimento>
+  }
+
+  enum OrdenacaoEmergencia {
+    PRIORIDADE
+    CHEGADA
+    PACIENTE
+    --
+    +getComparador() : Comparator<AtendimentoEmergencia>
+  }
+
   Selecao ..> Criterio : <<usa>>
   Selecao ..> Classificador : <<usa>>
+  CriteriosAtendimento ..> Criterio : <<cria>>
+  CriteriosQuarto ..> Criterio : <<cria>>
+  OrdenacaoAtendimento ..> Comparator : <<fornece>>
+  OrdenacaoEmergencia ..> Comparator : <<fornece>>
 
   note bottom of Criterio
     Equivalente a Predicate<T>.
