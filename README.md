@@ -234,6 +234,12 @@ O H2 é usado apenas nos testes automatizados (em memória, recriado a cada exec
 - **Tratamento centralizado**: as exceções atravessam service e controller sem `throws` nem `try/catch` espalhados e são convertidas em resposta HTTP (409 ou 422) num único lugar, o `RestExceptionHandler`.
 - **Natureza do erro**: são violações de regra de negócio que o cliente corrige mudando a requisição (outro horário, outro quarto, outro profissional), e não falhas de infraestrutura das quais o código precise se recuperar.
 
+### Edição de cadastros sem exclusão
+
+Pacientes e profissionais podem ter nome, contato e (no caso do paciente) data de nascimento e endereço atualizados por `PUT`. CPF, registro profissional, categoria e especialidade ficam fixos, porque identificam a pessoa e garantem a compatibilidade dos atendimentos já registrados.
+
+Não há exclusão de pacientes, profissionais ou quartos: eles são referenciados por consultas, internações e procedimentos, e apagá-los quebraria o histórico médico que o sistema precisa manter.
+
 ### Interfaces funcionais `Criterio` e `Classificador`
 
 `Criterio<T>` e `Classificador<T, K>` são interfaces funcionais do próprio domínio, equivalentes a `Predicate<T>` e `Function<T, K>` do Java. Foram criadas com nomes em português para deixar as regras de filtro legíveis (`criterio.atende(consulta)`, `classificador.classificar(atendimento)`).
@@ -268,6 +274,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | GET | `/pacientes` | Lista os pacientes |
 | GET | `/pacientes?cpf=000.000.000-00` | Busca por CPF |
 | GET | `/pacientes/{id}` | Busca por id |
+| PUT | `/pacientes/{id}` | Atualiza nome, data de nascimento, contato e endereço (o CPF não muda) |
 | GET | `/pacientes/{id}/historico` | Histórico de atendimentos e encaminhamentos |
 | GET | `/pacientes/{id}/atendimentos` | Todos os atendimentos do paciente, do mais recente ao mais antigo |
 
@@ -282,6 +289,7 @@ A API usa POST para criar (responde `201 Created` com o cabeçalho `Location`), 
 | GET | `/profissionais?especialidade=CARDIOLOGIA` | Lista especialistas de uma área |
 | GET | `/profissionais?especialidade=CARDIOLOGIA&data=2026-11-11&horario=10:00` | Especialistas disponíveis nesse dia e horário |
 | GET | `/profissionais/{id}` | Busca por id |
+| PUT | `/profissionais/{id}` | Atualiza nome, telefone e e-mail (registro, categoria e especialidade não mudam) |
 
 ### Consultas
 

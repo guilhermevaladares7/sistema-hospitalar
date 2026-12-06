@@ -4,6 +4,7 @@ import br.pucminas.sih.dto.CirurgiaoRequest;
 import br.pucminas.sih.dto.ClinicoGeralRequest;
 import br.pucminas.sih.dto.DisponibilidadeRequest;
 import br.pucminas.sih.dto.EspecialistaRequest;
+import br.pucminas.sih.dto.ProfissionalAtualizacaoRequest;
 import br.pucminas.sih.dto.ProfissionalResponse;
 import br.pucminas.sih.exception.RegraNegocioException;
 import br.pucminas.sih.model.Cirurgiao;
@@ -52,6 +53,13 @@ public class ProfissionalService {
 		validarRegistroUnico(request.registroProfissional());
 		Cirurgiao cirurgiao = new Cirurgiao(request.nome(), request.registroProfissional(), request.areaCirurgica(), request.telefone(), request.email());
 		return salvar(cirurgiao, request.disponibilidades());
+	}
+
+	@Transactional
+	public ProfissionalResponse atualizar(Long id, ProfissionalAtualizacaoRequest request) {
+		ProfissionalSaude profissional = profissionalSaudeRepository.buscarPorId(id);
+		profissional.atualizarContato(request.nome(), request.telefone(), request.email());
+		return ProfissionalResponse.de(profissional);
 	}
 
 	public ProfissionalResponse buscar(Long id) {

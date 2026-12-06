@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.pucminas.sih.dto.ConsultaEspecializadaRequest;
 import br.pucminas.sih.dto.PacienteResponse;
+import br.pucminas.sih.dto.ProfissionalAtualizacaoRequest;
 import br.pucminas.sih.dto.ProfissionalResponse;
 import br.pucminas.sih.exception.RecursoNaoEncontradoException;
 import br.pucminas.sih.exception.RegraNegocioException;
@@ -57,6 +58,24 @@ class ProfissionalServiceTest {
 		assertEquals(CategoriaProfissional.CIRURGIAO, cirurgiaoSalvo.categoria());
 		assertEquals(AreaCirurgica.ORTOPEDICA, cirurgiaoSalvo.areaCirurgica());
 		assertEquals(3, profissionalService.listar().size());
+	}
+
+	@Test
+	void atualizaContatoMantendoRegistroECategoria() {
+		ProfissionalResponse cadastrado = profissionalService.cadastrarEspecialista(Dados.cardiologista("CRM-MG 45.812"));
+
+		profissionalService.atualizar(cadastrado.id(), new ProfissionalAtualizacaoRequest("Dra. Helena Duarte Rocha", "(31) 3290-9999", "helena.rocha@sih.com.br"));
+		entityManager.flush();
+		entityManager.clear();
+		ProfissionalResponse atualizado = profissionalService.buscar(cadastrado.id());
+
+		assertEquals("Dra. Helena Duarte Rocha", atualizado.nome());
+		assertEquals("(31) 3290-9999", atualizado.telefone());
+		assertEquals("helena.rocha@sih.com.br", atualizado.email());
+		assertEquals("CRM-MG 45.812", atualizado.registroProfissional());
+		assertEquals(CategoriaProfissional.ESPECIALISTA, atualizado.categoria());
+		assertEquals(Especialidade.CARDIOLOGIA, atualizado.especialidade());
+		assertEquals(1, atualizado.disponibilidades().size());
 	}
 
 	@Test

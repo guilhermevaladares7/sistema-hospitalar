@@ -1,6 +1,7 @@
 package br.pucminas.sih.model;
 
 import br.pucminas.sih.exception.AtendimentoIndisponivelException;
+import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -42,6 +43,18 @@ public class Paciente extends Pessoa {
 	public Paciente(String nome, String cpf, LocalDate dataNascimento, String telefone, String email, Endereco endereco) {
 		super(nome, telefone, email);
 		this.cpf = cpf;
+		this.dataNascimento = dataNascimento;
+		this.endereco = endereco;
+	}
+
+	public void atualizarDados(String nome, LocalDate dataNascimento, String telefone, String email, Endereco endereco) {
+		if (dataNascimento == null || dataNascimento.isAfter(LocalDate.now())) {
+			throw new RegraNegocioException("A data de nascimento não pode ser no futuro.");
+		}
+		if (endereco == null) {
+			throw new RegraNegocioException("O paciente precisa ter um endereço.");
+		}
+		atualizarContato(nome, telefone, email);
 		this.dataNascimento = dataNascimento;
 		this.endereco = endereco;
 	}

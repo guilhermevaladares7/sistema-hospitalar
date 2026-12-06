@@ -3,6 +3,7 @@ package br.pucminas.sih.controller;
 import br.pucminas.sih.dto.CirurgiaoRequest;
 import br.pucminas.sih.dto.ClinicoGeralRequest;
 import br.pucminas.sih.dto.EspecialistaRequest;
+import br.pucminas.sih.dto.ProfissionalAtualizacaoRequest;
 import br.pucminas.sih.dto.ProfissionalResponse;
 import br.pucminas.sih.model.Especialidade;
 import br.pucminas.sih.service.ProfissionalService;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,6 +66,11 @@ public class ProfissionalController {
 	@PostMapping("/cirurgioes")
 	public ResponseEntity<ProfissionalResponse> cadastrarCirurgiao(@RequestBody @Valid CirurgiaoRequest request, UriComponentsBuilder uriBuilder) {
 		return criado(profissionalService.cadastrarCirurgiao(request), uriBuilder);
+	}
+
+	@PutMapping("/{id}")
+	public ResponseEntity<ProfissionalResponse> atualizar(@PathVariable Long id, @RequestBody @Valid ProfissionalAtualizacaoRequest request) {
+		return ResponseEntity.ok(profissionalService.atualizar(id, request));
 	}
 
 	private ResponseEntity<ProfissionalResponse> criado(ProfissionalResponse profissional, UriComponentsBuilder uriBuilder) {

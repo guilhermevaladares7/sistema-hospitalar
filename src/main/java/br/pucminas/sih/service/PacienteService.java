@@ -3,6 +3,7 @@ package br.pucminas.sih.service;
 import br.pucminas.sih.dto.EncaminhamentoResponse;
 import br.pucminas.sih.dto.EnderecoRequest;
 import br.pucminas.sih.dto.HistoricoResponse;
+import br.pucminas.sih.dto.PacienteAtualizacaoRequest;
 import br.pucminas.sih.dto.PacienteRequest;
 import br.pucminas.sih.dto.PacienteResponse;
 import br.pucminas.sih.dto.RegistroHistoricoResponse;
@@ -37,10 +38,16 @@ public class PacienteService {
 		if (pacienteRepository.existsByCpf(request.cpf())) {
 			throw new RegraNegocioException("Já existe um paciente cadastrado com o CPF " + request.cpf() + ".");
 		}
-		EnderecoRequest dadosEndereco = request.endereco();
-		Endereco endereco = new Endereco(dadosEndereco.logradouro(), dadosEndereco.numero(), dadosEndereco.complemento(), dadosEndereco.bairro(), dadosEndereco.cidade(), dadosEndereco.uf(), dadosEndereco.cep());
+		Endereco endereco = montarEndereco(request.endereco());
 		Paciente paciente = new Paciente(request.nome(), request.cpf(), request.dataNascimento(), request.telefone(), request.email(), endereco);
 		pacienteRepository.save(paciente);
+		return PacienteResponse.de(paciente);
+	}
+
+	@Transactional
+	public PacienteResponse atualizar(Long id, PacienteAtualizacaoRequest request) {
+		Paciente paciente = pacienteRepository.buscarPorId(id);
+		paciente.atualizarDados(request.nome(), request.dataNascimento(), request.telefone(), request.email(), montarEndereco(request.endereco()));
 		return PacienteResponse.de(paciente);
 	}
 
@@ -75,6 +82,10 @@ public class PacienteService {
 			encaminhamentos.add(EncaminhamentoResponse.de(encaminhamento));
 		}
 		return new HistoricoResponse(PacienteResponse.de(paciente), atendimentos, encaminhamentos);
+	}
+
+	private Endereco montarEndereco(EnderecoRequest dados) {
+		return new Endereco(dados.logradouro(), dados.numero(), dados.complemento(), dados.bairro(), dados.cidade(), dados.uf(), dados.cep());
 	}
 
 }

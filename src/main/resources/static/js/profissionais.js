@@ -40,7 +40,7 @@ function mostrarProfissionais() {
 		<td><span class="selo selo-azul">${escapar(descricaoCategoria(p))}</span><br><small class="texto-suave">${rotulo(p.categoria)}</small></td>
 		<td>${escapar(p.telefone)}</td>
 		<td><small>${resumoDisponibilidade(p.disponibilidades)}</small></td>
-		<td><div class="acoes-linha"><a class="btn btn-secundario btn-pequeno" href="consultas.html?profissionalId=${p.id}">Consultas</a><a class="btn btn-secundario btn-pequeno" href="atendimentos.html?profissionalId=${p.id}">Atendimentos</a></div></td>
+		<td><div class="acoes-linha"><a class="btn btn-secundario btn-pequeno" href="consultas.html?profissionalId=${p.id}">Consultas</a><a class="btn btn-secundario btn-pequeno" href="atendimentos.html?profissionalId=${p.id}">Atendimentos</a><a class="btn btn-secundario btn-pequeno" href="profissional-form.html?id=${p.id}">Editar</a></div></td>
 	</tr>`).join("");
 }
 
@@ -62,6 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
 	document.getElementById("filtro-especialidade").addEventListener("change", carregarProfissionais);
 	if (parametro("criado")) {
 		mostrarMensagem("Profissional cadastrado com sucesso.", "sucesso");
+	}
+	if (parametro("atualizado")) {
+		mostrarMensagem("Dados do profissional atualizados.", "sucesso");
 	}
 	carregarProfissionais();
 });

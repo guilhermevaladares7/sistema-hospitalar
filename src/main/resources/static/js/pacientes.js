@@ -48,7 +48,7 @@ function mostrarPacientes() {
 			<td>${escapar(paciente.telefone)}</td>
 			<td>${escapar(cidade)}</td>
 			<td>${situacaoSelo}</td>
-			<td><div class="acoes-linha"><a class="btn btn-secundario btn-pequeno" href="historico.html?id=${paciente.id}">Histórico</a><a class="btn btn-secundario btn-pequeno" href="consulta-form.html?pacienteId=${paciente.id}">Agendar</a></div></td>
+			<td><div class="acoes-linha"><a class="btn btn-secundario btn-pequeno" href="historico.html?id=${paciente.id}">Histórico</a><a class="btn btn-secundario btn-pequeno" href="paciente-form.html?id=${paciente.id}">Editar</a><a class="btn btn-secundario btn-pequeno" href="consulta-form.html?pacienteId=${paciente.id}">Agendar</a></div></td>
 		</tr>`;
 	}).join("");
 }
@@ -60,6 +60,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 	}
 	if (parametro("criado")) {
 		mostrarMensagem("Paciente cadastrado com sucesso.", "sucesso");
+	}
+	if (parametro("atualizado")) {
+		mostrarMensagem("Dados do paciente atualizados.", "sucesso");
 	}
 	["filtro-busca", "filtro-situacao", "filtro-ordem"].forEach(id => {
 		document.getElementById(id).addEventListener("input", mostrarPacientes);

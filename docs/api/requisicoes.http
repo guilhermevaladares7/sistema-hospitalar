@@ -34,6 +34,26 @@ GET {{host}}/pacientes?cpf=123.456.789-00
 ### Buscar paciente por id
 GET {{host}}/pacientes/1
 
+### Atualizar dados do paciente (PUT) - o CPF não muda
+PUT {{host}}/pacientes/1
+Content-Type: application/json
+
+{
+  "nome": "Ana Beatriz Moreira Lima",
+  "dataNascimento": "1991-03-14",
+  "telefone": "(31) 97777-0000",
+  "email": "ana.lima@email.com",
+  "endereco": {
+    "logradouro": "Avenida Afonso Pena",
+    "numero": "3000",
+    "complemento": "sala 12",
+    "bairro": "Centro",
+    "cidade": "Belo Horizonte",
+    "uf": "MG",
+    "cep": "30130-000"
+  }
+}
+
 ### Buscar histórico do paciente
 GET {{host}}/pacientes/1/historico
 
@@ -139,6 +159,16 @@ GET {{host}}/profissionais?especialidade=CARDIOLOGIA&data=2026-11-11&horario=10:
 
 ### Buscar profissional por id
 GET {{host}}/profissionais/1
+
+### Atualizar contato do profissional (PUT) - registro, categoria e especialidade não mudam
+PUT {{host}}/profissionais/1
+Content-Type: application/json
+
+{
+  "nome": "Dr. João Pedro Almeida",
+  "telefone": "(31) 3290-1999",
+  "email": "joao.almeida@sih.com.br"
+}
 
 ### ERRO: registro duplicado (400 Bad Request - regra de negócio)
 POST {{host}}/profissionais/especialistas

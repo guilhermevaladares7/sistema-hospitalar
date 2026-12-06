@@ -109,6 +109,7 @@ async function requisitar(metodo, url, corpo) {
 const api = {
 	get: url => requisitar("GET", url),
 	post: (url, corpo) => requisitar("POST", url, corpo),
+	put: (url, corpo) => requisitar("PUT", url, corpo),
 	patch: (url, corpo) => requisitar("PATCH", url, corpo)
 };
 

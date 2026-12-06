@@ -1,5 +1,6 @@
 package br.pucminas.sih.model;
 
+import br.pucminas.sih.exception.RegraNegocioException;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -26,6 +27,21 @@ public abstract class Pessoa {
 	}
 
 	protected Pessoa(String nome, String telefone, String email) {
+		this.nome = nome;
+		this.telefone = telefone;
+		this.email = email;
+	}
+
+	public void atualizarContato(String nome, String telefone, String email) {
+		if (nome == null || nome.isBlank()) {
+			throw new RegraNegocioException("O nome não pode ficar em branco.");
+		}
+		if (telefone == null || telefone.isBlank()) {
+			throw new RegraNegocioException("O telefone não pode ficar em branco.");
+		}
+		if (email == null || email.isBlank()) {
+			throw new RegraNegocioException("O e-mail não pode ficar em branco.");
+		}
 		this.nome = nome;
 		this.telefone = telefone;
 		this.email = email;

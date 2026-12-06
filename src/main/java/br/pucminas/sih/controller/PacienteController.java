@@ -2,6 +2,7 @@ package br.pucminas.sih.controller;
 
 import br.pucminas.sih.dto.AtendimentoResponse;
 import br.pucminas.sih.dto.HistoricoResponse;
+import br.pucminas.sih.dto.PacienteAtualizacaoRequest;
 import br.pucminas.sih.dto.PacienteRequest;
 import br.pucminas.sih.dto.PacienteResponse;
 import br.pucminas.sih.service.AtendimentoService;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -60,6 +62,11 @@ public class PacienteController {
 		PacienteResponse paciente = pacienteService.cadastrar(request);
 		URI endereco = uriBuilder.path("/pacientes/{id}").buildAndExpand(paciente.id()).toUri();
 		return ResponseEntity.created(endereco).body(paciente);
+	}
+
+	@PutMapping("/{id}")
+	public ResponseEntity<PacienteResponse> atualizar(@PathVariable Long id, @RequestBody @Valid PacienteAtualizacaoRequest request) {
+		return ResponseEntity.ok(pacienteService.atualizar(id, request));
 	}
 
 }
