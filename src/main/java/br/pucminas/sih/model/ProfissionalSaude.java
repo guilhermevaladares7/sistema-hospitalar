@@ -14,6 +14,7 @@ import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -147,15 +148,15 @@ public abstract class ProfissionalSaude extends Pessoa {
 	}
 
 	public List<Disponibilidade> getDisponibilidades() {
-		return disponibilidades;
+		return Collections.unmodifiableList(disponibilidades);
 	}
 
 	public List<Consulta> getConsultas() {
-		return consultas;
+		return Collections.unmodifiableList(consultas);
 	}
 
 	public List<Internacao> getInternacoes() {
-		return internacoes;
+		return Collections.unmodifiableList(internacoes);
 	}
 
 }

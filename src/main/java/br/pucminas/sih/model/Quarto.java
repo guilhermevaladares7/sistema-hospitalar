@@ -17,6 +17,7 @@ import jakarta.persistence.OneToMany;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -167,7 +168,7 @@ public abstract class Quarto {
 	}
 
 	public List<Internacao> getInternacoes() {
-		return internacoes;
+		return Collections.unmodifiableList(internacoes);
 	}
 
 }

@@ -8,6 +8,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -97,7 +98,7 @@ public class Cirurgiao extends ProfissionalSaude {
 	}
 
 	public List<ProcedimentoCirurgico> getProcedimentos() {
-		return procedimentos;
+		return Collections.unmodifiableList(procedimentos);
 	}
 
 }

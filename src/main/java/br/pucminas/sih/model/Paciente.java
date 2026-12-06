@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -111,19 +112,19 @@ public class Paciente extends Pessoa {
 	}
 
 	public List<Consulta> getConsultas() {
-		return consultas;
+		return Collections.unmodifiableList(consultas);
 	}
 
 	public List<Internacao> getInternacoes() {
-		return internacoes;
+		return Collections.unmodifiableList(internacoes);
 	}
 
 	public List<AtendimentoEmergencia> getAtendimentosEmergencia() {
-		return atendimentosEmergencia;
+		return Collections.unmodifiableList(atendimentosEmergencia);
 	}
 
 	public List<ProcedimentoCirurgico> getProcedimentos() {
-		return procedimentos;
+		return Collections.unmodifiableList(procedimentos);
 	}
 
 }

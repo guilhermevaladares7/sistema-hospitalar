@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -93,7 +94,7 @@ public class SalaCirurgica {
 	}
 
 	public List<ProcedimentoCirurgico> getProcedimentos() {
-		return procedimentos;
+		return Collections.unmodifiableList(procedimentos);
 	}
 
 }
