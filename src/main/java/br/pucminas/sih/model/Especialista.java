@@ -48,7 +48,7 @@ public class Especialista extends ProfissionalSaude {
 		return especialidade;
 	}
 
-	public void setEspecialidade(Especialidade especialidade) {
+	public void alterarEspecialidade(Especialidade especialidade) {
 		validarEspecialidade(especialidade);
 		this.especialidade = especialidade;
 	}

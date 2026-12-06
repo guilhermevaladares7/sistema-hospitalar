@@ -38,7 +38,7 @@ class CategoriaProfissionalTest {
 		assertThrows(RegraNegocioException.class, () -> new Especialista("Dra. Camila Fontes", "CRM-MG 40.118", null, "(31) 3290-1004", "camila@sih.com.br"));
 
 		Especialista helena = Fixtures.cardiologistaDeQuarta();
-		assertThrows(RegraNegocioException.class, () -> helena.setEspecialidade(null));
+		assertThrows(RegraNegocioException.class, () -> helena.alterarEspecialidade(null));
 		assertEquals(Especialidade.CARDIOLOGIA, helena.getEspecialidade());
 	}
 
@@ -48,7 +48,7 @@ class CategoriaProfissionalTest {
 
 		Cirurgiao marcos = Fixtures.cirurgiaoDeQuarta();
 		assertEquals(AreaCirurgica.ORTOPEDICA, marcos.getAreaCirurgica());
-		assertThrows(RegraNegocioException.class, () -> marcos.setAreaCirurgica(null));
+		assertThrows(RegraNegocioException.class, () -> marcos.alterarAreaCirurgica(null));
 	}
 
 	@Test

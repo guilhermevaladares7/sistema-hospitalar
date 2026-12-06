@@ -51,7 +51,7 @@ class InternacaoTest {
 		assertEquals(7, internacao.getDiasCobrados());
 		assertEquals(new BigDecimal("1785.00"), internacao.getValorTotal());
 
-		internacao.setDataPrevistaAlta(ENTRADA.plusDays(10));
+		internacao.alterarDataPrevistaAlta(ENTRADA.plusDays(10));
 		assertEquals(10, internacao.getDiasCobrados());
 		assertEquals(new BigDecimal("2550.00"), internacao.getValorTotal());
 	}
@@ -96,7 +96,7 @@ class InternacaoTest {
 		assertThrows(RegraNegocioException.class, () -> new Internacao(ana, helena, null, ENTRADA, ENTRADA, false));
 
 		Internacao internacao = new Internacao(ana, helena, quarto, ENTRADA, ENTRADA.plusDays(2), false);
-		assertThrows(RegraNegocioException.class, () -> internacao.setDataPrevistaAlta(ENTRADA.minusDays(1)));
+		assertThrows(RegraNegocioException.class, () -> internacao.alterarDataPrevistaAlta(ENTRADA.minusDays(1)));
 	}
 
 }

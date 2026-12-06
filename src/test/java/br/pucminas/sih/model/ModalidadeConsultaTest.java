@@ -113,7 +113,7 @@ class ModalidadeConsultaTest {
 		helena.adicionarConsulta(consulta);
 		consulta.confirmar();
 
-		helena.setEspecialidade(Especialidade.NEUROLOGIA);
+		helena.alterarEspecialidade(Especialidade.NEUROLOGIA);
 
 		assertThrows(RegraNegocioException.class, consulta::iniciar);
 		assertEquals(SituacaoConsulta.CONFIRMADA, consulta.getSituacao());

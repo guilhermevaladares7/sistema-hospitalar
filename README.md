@@ -240,6 +240,16 @@ Pacientes e profissionais podem ter nome, contato e (no caso do paciente) data d
 
 Não há exclusão de pacientes, profissionais ou quartos: eles são referenciados por consultas, internações e procedimentos, e apagá-los quebraria o histórico médico que o sistema precisa manter.
 
+### Alteração de estado por métodos do domínio
+
+As entidades não expõem setters públicos. Toda mudança de estado que envolve regra de negócio passa por um método com nome do domínio, que valida antes de alterar o atributo:
+
+- `Pessoa.atualizarContato` e `Paciente.atualizarDados` não aceitam nome, telefone ou e-mail em branco, data de nascimento no futuro nem paciente sem endereço.
+- `Especialista.alterarEspecialidade` e `Cirurgiao.alterarAreaCirurgica` não deixam o profissional sem área de atuação.
+- `Internacao.alterarDataPrevistaAlta` não aceita alta prevista antes da entrada.
+
+Assim os getters apenas retornam valores, a validação fica concentrada nos métodos do domínio e nenhuma parte do sistema consegue colocar um objeto em estado inválido contornando essas regras.
+
 ### Interfaces funcionais `Criterio` e `Classificador`
 
 `Criterio<T>` e `Classificador<T, K>` são interfaces funcionais do próprio domínio, equivalentes a `Predicate<T>` e `Function<T, K>` do Java. Foram criadas com nomes em português para deixar as regras de filtro legíveis (`criterio.atende(consulta)`, `classificador.classificar(atendimento)`).

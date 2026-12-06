@@ -175,7 +175,7 @@ public class Internacao extends Atendimento {
 		return dataPrevistaAlta;
 	}
 
-	public void setDataPrevistaAlta(LocalDate dataPrevistaAlta) {
+	public void alterarDataPrevistaAlta(LocalDate dataPrevistaAlta) {
 		if (dataPrevistaAlta == null || dataPrevistaAlta.isBefore(dataEntrada)) {
 			throw new RegraNegocioException("A data prevista de alta não pode ser antes da data de entrada.");
 		}

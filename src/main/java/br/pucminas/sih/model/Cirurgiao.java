@@ -92,7 +92,7 @@ public class Cirurgiao extends ProfissionalSaude {
 		return areaCirurgica;
 	}
 
-	public void setAreaCirurgica(AreaCirurgica areaCirurgica) {
+	public void alterarAreaCirurgica(AreaCirurgica areaCirurgica) {
 		validarAreaCirurgica(areaCirurgica);
 		this.areaCirurgica = areaCirurgica;
 	}
