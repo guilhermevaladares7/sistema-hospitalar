@@ -31,6 +31,7 @@ package model {
     #nome : String
     #telefone : String
     #email : String
+    +atualizarContato(nome : String, telefone : String, email : String) : void
   }
 
   class Paciente {
@@ -38,6 +39,7 @@ package model {
     -dataNascimento : LocalDate
     -endereco : Endereco
     +getIdade() : int
+    +atualizarDados(nome : String, dataNascimento : LocalDate, telefone : String, email : String, endereco : Endereco) : void
     +adicionarConsulta(c : Consulta) : void
     +adicionarInternacao(i : Internacao) : void
     +adicionarAtendimentoEmergencia(a : AtendimentoEmergencia) : void
@@ -84,6 +86,7 @@ package model {
     -especialidade : Especialidade
     +getCategoria() : CategoriaProfissional
     +atuaEm(e : Especialidade) : boolean
+    +alterarEspecialidade(e : Especialidade) : void
   }
 
   class Cirurgiao {
@@ -91,6 +94,7 @@ package model {
     +getCategoria() : CategoriaProfissional
     +realizaProcedimentoCirurgico() : boolean
     +habilitadoPara(a : AreaCirurgica) : boolean
+    +alterarAreaCirurgica(a : AreaCirurgica) : void
     +adicionarProcedimento(p : ProcedimentoCirurgico) : void
     +possuiOutroProcedimentoNoHorario(p : ProcedimentoCirurgico) : boolean
     +getProcedimentosRealizados() : List<ProcedimentoCirurgico>
@@ -185,6 +189,9 @@ package model {
     +validarRealizacao() : void
     +estaAtiva() : boolean
     +darAlta(data : LocalDate) : void
+    +darAlta(data : LocalDate, observacoesAlta : String) : void
+    +registrarEvolucao(texto : String) : void
+    +alterarDataPrevistaAlta(data : LocalDate) : void
     +getDiasCobrados() : long
     +getValorDiaria() : BigDecimal
     +getValorTotal() : BigDecimal
@@ -425,8 +432,9 @@ package model {
   Atendimento ..> TipoAtendimento
 
   note top of Pessoa
-    Getters e setters omitidos
-    em todas as classes.
+    Getters omitidos em todas as classes.
+    Não há setters públicos: o estado muda
+    pelos métodos do domínio, que validam.
   end note
 
   note top of HistoricoMedico
