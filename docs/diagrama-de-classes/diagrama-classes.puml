@@ -473,4 +473,63 @@ package filtro {
   end note
 }
 
+package exception {
+
+  class RuntimeException <<JDK>>
+
+  class RegraNegocioException {
+    +RegraNegocioException(mensagem : String)
+  }
+
+  class AtendimentoIndisponivelException
+  class ProfissionalIncompativelException
+  class QuartoSemVagasException
+
+  class RecursoNaoEncontradoException {
+    +RecursoNaoEncontradoException(mensagem : String)
+  }
+
+  class RestExceptionHandler <<RestControllerAdvice>> {
+    +tratarRegraNegocio(e : RegraNegocioException) : ResponseEntity<ErroResponse>
+    +tratarAtendimentoIndisponivel(e : AtendimentoIndisponivelException) : ResponseEntity<ErroResponse>
+    +tratarQuartoSemVagas(e : QuartoSemVagasException) : ResponseEntity<ErroResponse>
+    +tratarProfissionalIncompativel(e : ProfissionalIncompativelException) : ResponseEntity<ErroResponse>
+    +tratarRecursoNaoEncontrado(e : RecursoNaoEncontradoException) : ResponseEntity<ErroResponse>
+  }
+
+  RuntimeException <|-- RegraNegocioException
+  RuntimeException <|-- RecursoNaoEncontradoException
+  RegraNegocioException <|-- AtendimentoIndisponivelException
+  RegraNegocioException <|-- ProfissionalIncompativelException
+  RegraNegocioException <|-- QuartoSemVagasException
+
+  RestExceptionHandler ..> RegraNegocioException : 400
+  RestExceptionHandler ..> AtendimentoIndisponivelException : 409
+  RestExceptionHandler ..> QuartoSemVagasException : 409
+  RestExceptionHandler ..> ProfissionalIncompativelException : 422
+  RestExceptionHandler ..> RecursoNaoEncontradoException : 404
+
+  note bottom of RestExceptionHandler
+    Também trata erros de validação (Bean
+    Validation) e integridade do banco,
+    convertendo tudo em ErroResponse (JSON).
+  end note
+}
+
+' ===================== QUEM LANÇA CADA EXCEÇÃO =====================
+
+Consulta ..> AtendimentoIndisponivelException : <<lança>>
+ProcedimentoCirurgico ..> AtendimentoIndisponivelException : <<lança>>
+Internacao ..> AtendimentoIndisponivelException : <<lança>>
+Paciente ..> AtendimentoIndisponivelException : <<lança>>
+SalaCirurgica ..> AtendimentoIndisponivelException : <<lança>>
+
+ConsultaRotina ..> ProfissionalIncompativelException : <<lança>>
+ConsultaEspecializada ..> ProfissionalIncompativelException : <<lança>>
+ProcedimentoCirurgico ..> ProfissionalIncompativelException : <<lança>>
+ProfissionalSaude ..> ProfissionalIncompativelException : <<lança>>
+
+Internacao ..> QuartoSemVagasException : <<lança>>
+Quarto ..> QuartoSemVagasException : <<lança>>
+
 @enduml
