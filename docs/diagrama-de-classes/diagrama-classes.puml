@@ -1,5 +1,5 @@
 @startuml diagrama-classes
-title Sistema de Informação Hospitalar — Diagrama de Classes (Modelo de Domínio) — Sprint 2
+title Sistema de Informação Hospitalar — Diagrama de Classes (Modelo de Domínio) — Sprint 3
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -43,6 +43,7 @@ package model {
     +adicionarAtendimentoEmergencia(a : AtendimentoEmergencia) : void
     +adicionarProcedimento(p : ProcedimentoCirurgico) : void
     +possuiInternacaoAtiva() : boolean
+    +possuiOutroAtendimentoNoPeriodo(atual : Atendimento, inicio : LocalDateTime, fim : LocalDateTime) : boolean
     +getHistorico() : HistoricoMedico
   }
 
@@ -89,7 +90,9 @@ package model {
     -areaCirurgica : AreaCirurgica
     +getCategoria() : CategoriaProfissional
     +realizaProcedimentoCirurgico() : boolean
+    +habilitadoPara(a : AreaCirurgica) : boolean
     +adicionarProcedimento(p : ProcedimentoCirurgico) : void
+    +possuiOutroProcedimentoNoHorario(p : ProcedimentoCirurgico) : boolean
     +getProcedimentosRealizados() : List<ProcedimentoCirurgico>
   }
 
@@ -110,6 +113,7 @@ package model {
     +{abstract} validarRealizacao() : void
     +{abstract} getDataReferencia() : LocalDate
     +{abstract} getResumo() : String
+    +ocupaPeriodo(inicio : LocalDateTime, fim : LocalDateTime) : boolean
   }
 
   abstract class Consulta {
@@ -124,6 +128,9 @@ package model {
     +concluir(observacoes : String) : void
     +cancelar() : void
     +registrarNaoComparecimento() : void
+    +getInicio() : LocalDateTime
+    +getFim() : LocalDateTime
+    +ocupaPeriodo(inicio : LocalDateTime, fim : LocalDateTime) : boolean
     +conflitaCom(data : LocalDate, horario : LocalTime) : boolean
   }
 
@@ -152,6 +159,8 @@ package model {
   class ProcedimentoCirurgico {
     -descricao : String
     -tipoCirurgia : TipoCirurgia
+    -areaCirurgica : AreaCirurgica
+    -duracaoPrevistaMinutos : int
     -observacoesPreOperatorias : String
     -observacoesPosOperatorias : String
     -dataHoraPrevista : LocalDateTime
@@ -163,6 +172,8 @@ package model {
     +concluir(fim : LocalDateTime, obs : String) : void
     +cancelar() : void
     +foiRealizado() : boolean
+    +getFimPrevisto() : LocalDateTime
+    +ocupaPeriodo(inicio : LocalDateTime, fim : LocalDateTime) : boolean
     +conflitaCom(dataHora : LocalDateTime) : boolean
   }
 
@@ -232,6 +243,16 @@ package model {
     +calcularDiaria(comAcompanhante : boolean) : BigDecimal
     +permiteAcompanhante() : boolean
     +getCapacidadeMaxima() : int
+  }
+
+  class SalaCirurgica {
+    -id : Long
+    -numero : String
+    -andar : int
+    +estaReservadaNoPeriodo(inicio : LocalDateTime, fim : LocalDateTime) : boolean
+    +possuiOutraReservaNoPeriodo(p : ProcedimentoCirurgico) : boolean
+    +reservar(p : ProcedimentoCirurgico) : void
+    +getQuantidadeReservasAtivas() : int
   }
 
   ' ===================== HISTÓRICO =====================
@@ -365,6 +386,7 @@ package model {
   Atendimento "0..*" --> "1" ProfissionalSaude : profissional >
   Internacao "0..*" --> "1" Quarto : alojado em >
   Cirurgiao "1" -- "0..*" ProcedimentoCirurgico : realiza >
+  ProcedimentoCirurgico "0..*" --> "1" SalaCirurgica : reservado em >
 
   Encaminhamento "0..*" --> "1" Paciente
   Encaminhamento "0..*" --> "1" ProfissionalSaude : clínico >
@@ -385,6 +407,7 @@ package model {
   AtendimentoEmergencia --> SituacaoEmergencia
   ProcedimentoCirurgico --> TipoCirurgia
   ProcedimentoCirurgico --> SituacaoProcedimento
+  ProcedimentoCirurgico --> AreaCirurgica
   Encaminhamento --> Especialidade
   Quarto --> SituacaoQuarto
   Quarto ..> TipoQuarto
@@ -405,6 +428,48 @@ package model {
     @MappedSuperclass. Cada subclasse implementa
     validarRealizacao() com as regras da sua
     modalidade (Template Method).
+  end note
+
+  note bottom of SalaCirurgica
+    Não aceita dois procedimentos ativos
+    com períodos sobrepostos.
+  end note
+}
+
+package filtro {
+
+  interface Criterio<T> <<FunctionalInterface>> {
+    +atende(item : T) : boolean
+    +e(outro : Criterio<T>) : Criterio<T>
+    +ou(outro : Criterio<T>) : Criterio<T>
+    +negar() : Criterio<T>
+    +{static} todos() : Criterio<T>
+  }
+
+  interface Classificador<T, K> <<FunctionalInterface>> {
+    +classificar(item : T) : K
+  }
+
+  class Selecao <<final>> {
+    +{static} filtrar(itens : List<T>, criterio : Criterio<T>) : List<T>
+    +{static} ordenar(itens : List<T>, ordem : Comparator<T>) : List<T>
+    +{static} filtrarEOrdenar(itens : List<T>, criterio : Criterio<T>, ordem : Comparator<T>) : List<T>
+    +{static} contar(itens : List<T>, criterio : Criterio<T>) : long
+    +{static} contarPor(itens : List<T>, classificador : Classificador<T, K>) : Map<K, Long>
+    +{static} converter(itens : List<T>, conversor : Classificador<T, R>) : List<R>
+  }
+
+  Selecao ..> Criterio : <<usa>>
+  Selecao ..> Classificador : <<usa>>
+
+  note bottom of Criterio
+    Equivalente a Predicate<T>.
+    Compõe filtros com e / ou / negar.
+  end note
+
+  note bottom of Classificador
+    Equivalente a Function<T, K>.
+    Agrupa e converte itens.
   end note
 }
 
