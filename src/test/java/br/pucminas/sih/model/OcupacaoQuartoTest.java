@@ -60,8 +60,10 @@ class OcupacaoQuartoTest {
 		Internacao semVaga = new Internacao(carlos, helena, apartamento, ENTRADA, ENTRADA.plusDays(2), false);
 
 		QuartoSemVagasException erro = assertThrows(QuartoSemVagasException.class, semVaga::validarRealizacao);
+		QuartoSemVagasException erroAoOcupar = assertThrows(QuartoSemVagasException.class, () -> apartamento.ocupar(semVaga));
+
 		assertEquals("O quarto 301 não possui vagas disponíveis.", erro.getMessage());
-		assertThrows(QuartoSemVagasException.class, () -> apartamento.ocupar(semVaga));
+		assertEquals("O quarto 301 não possui vagas disponíveis.", erroAoOcupar.getMessage());
 		assertEquals(1, apartamento.getOcupacaoAtual());
 	}
 
@@ -71,7 +73,9 @@ class OcupacaoQuartoTest {
 		internar(ana, uti);
 		internar(carlos, uti);
 
-		assertThrows(QuartoSemVagasException.class, () -> internar(marina, uti));
+		QuartoSemVagasException erro = assertThrows(QuartoSemVagasException.class, () -> internar(marina, uti));
+
+		assertEquals("O quarto 401 não possui vagas disponíveis.", erro.getMessage());
 		assertEquals(uti.getCapacidadeMaxima(), uti.getOcupacaoAtual());
 	}
 
@@ -109,8 +113,11 @@ class OcupacaoQuartoTest {
 		internar(ana, Fixtures.enfermaria("101", 4));
 		Internacao segunda = new Internacao(ana, helena, Fixtures.enfermaria("102", 4), ENTRADA.plusDays(1), ENTRADA.plusDays(3), false);
 
-		assertThrows(AtendimentoIndisponivelException.class, segunda::validarRealizacao);
-		assertThrows(AtendimentoIndisponivelException.class, () -> ana.adicionarInternacao(segunda));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, segunda::validarRealizacao);
+		AtendimentoIndisponivelException erroAoAdicionar = assertThrows(AtendimentoIndisponivelException.class, () -> ana.adicionarInternacao(segunda));
+
+		assertEquals("O paciente já possui uma internação ativa.", erro.getMessage());
+		assertEquals("O paciente já possui uma internação ativa.", erroAoAdicionar.getMessage());
 	}
 
 	@Test

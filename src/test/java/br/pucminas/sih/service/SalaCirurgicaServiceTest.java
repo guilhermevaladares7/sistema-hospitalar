@@ -76,7 +76,9 @@ class SalaCirurgicaServiceTest {
 		procedimentoService.agendar(procedimento(anaId, marcosId, sala1Id, AreaCirurgica.ORTOPEDICA, PREVISTO));
 		sincronizar();
 
-		assertThrows(AtendimentoIndisponivelException.class, () -> procedimentoService.agendar(procedimento(carlosId, paulaId, sala1Id, AreaCirurgica.ORTOPEDICA, PREVISTO.plusHours(1))));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> procedimentoService.agendar(procedimento(carlosId, paulaId, sala1Id, AreaCirurgica.ORTOPEDICA, PREVISTO.plusHours(1))));
+
+		assertEquals("A sala cirúrgica SC-01 já está reservada para outro procedimento nesse período.", erro.getMessage());
 		assertEquals(sala2Id, procedimentoService.agendar(procedimento(carlosId, paulaId, sala2Id, AreaCirurgica.ORTOPEDICA, PREVISTO.plusHours(1))).salaCirurgicaId());
 	}
 
@@ -95,7 +97,9 @@ class SalaCirurgicaServiceTest {
 
 	@Test
 	void cirurgiaoDeOutraAreaNaoEhHabilitado() {
-		assertThrows(ProfissionalIncompativelException.class, () -> procedimentoService.agendar(procedimento(anaId, marcosId, sala1Id, AreaCirurgica.NEUROLOGICA, PREVISTO)));
+		ProfissionalIncompativelException erro = assertThrows(ProfissionalIncompativelException.class, () -> procedimentoService.agendar(procedimento(anaId, marcosId, sala1Id, AreaCirurgica.NEUROLOGICA, PREVISTO)));
+
+		assertEquals("O cirurgião Dr. Marcos Vinícius Prado não é habilitado para procedimentos da área NEUROLOGICA.", erro.getMessage());
 	}
 
 	@Test
@@ -103,7 +107,9 @@ class SalaCirurgicaServiceTest {
 		procedimentoService.agendar(procedimento(anaId, marcosId, sala1Id, AreaCirurgica.ORTOPEDICA, PREVISTO));
 		sincronizar();
 
-		assertThrows(AtendimentoIndisponivelException.class, () -> procedimentoService.agendar(procedimento(anaId, paulaId, sala2Id, AreaCirurgica.ORTOPEDICA, PREVISTO.plusMinutes(30))));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> procedimentoService.agendar(procedimento(anaId, paulaId, sala2Id, AreaCirurgica.ORTOPEDICA, PREVISTO.plusMinutes(30))));
+
+		assertEquals("O paciente já possui outro atendimento nesse período.", erro.getMessage());
 	}
 
 }

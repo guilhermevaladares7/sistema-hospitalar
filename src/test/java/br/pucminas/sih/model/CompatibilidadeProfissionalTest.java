@@ -40,8 +40,9 @@ class CompatibilidadeProfissionalTest {
 		ConsultaRotina comClinico = Fixtures.rotina(ana, rafael, Fixtures.QUARTA, LocalTime.of(9, 0));
 		ConsultaRotina comEspecialista = Fixtures.rotina(ana, helena, Fixtures.QUARTA, LocalTime.of(9, 0));
 
-		assertDoesNotThrow(comClinico::validarRealizacao);
 		ProfissionalIncompativelException erro = assertThrows(ProfissionalIncompativelException.class, comEspecialista::validarRealizacao);
+
+		assertDoesNotThrow(comClinico::validarRealizacao);
 		assertEquals("Consulta de rotina só pode ser feita por um clínico geral.", erro.getMessage());
 	}
 
@@ -51,18 +52,26 @@ class CompatibilidadeProfissionalTest {
 		ConsultaEspecializada neurologia = new ConsultaEspecializada(ana, helena, Especialidade.NEUROLOGIA, Fixtures.QUARTA, LocalTime.of(10, 0), "Enxaqueca");
 		ConsultaEspecializada comClinico = Fixtures.cardiologia(ana, rafael, Fixtures.QUARTA, LocalTime.of(10, 0));
 
+		ProfissionalIncompativelException erroNeurologia = assertThrows(ProfissionalIncompativelException.class, neurologia::validarRealizacao);
+		ProfissionalIncompativelException erroComClinico = assertThrows(ProfissionalIncompativelException.class, comClinico::validarRealizacao);
+		ProfissionalIncompativelException erroAoAgendar = assertThrows(ProfissionalIncompativelException.class, () -> helena.adicionarConsulta(neurologia));
+
 		assertDoesNotThrow(cardiologia::validarRealizacao);
-		assertThrows(ProfissionalIncompativelException.class, neurologia::validarRealizacao);
-		assertThrows(ProfissionalIncompativelException.class, comClinico::validarRealizacao);
-		assertThrows(ProfissionalIncompativelException.class, () -> helena.adicionarConsulta(neurologia));
+		assertEquals("O profissional Dra. Helena Duarte não é especialista em NEUROLOGIA.", erroNeurologia.getMessage());
+		assertEquals("O profissional Dr. Rafael Teixeira não é especialista em CARDIOLOGIA.", erroComClinico.getMessage());
+		assertEquals("O profissional Dra. Helena Duarte não é especialista em NEUROLOGIA.", erroAoAgendar.getMessage());
 		assertTrue(helena.getConsultas().isEmpty());
 	}
 
 	@Test
 	void procedimentoCirurgicoSoComCirurgiao() {
-		assertThrows(ProfissionalIncompativelException.class, () -> procedimento(rafael, AreaCirurgica.ORTOPEDICA).validarRealizacao());
-		assertThrows(ProfissionalIncompativelException.class, () -> procedimento(helena, AreaCirurgica.ORTOPEDICA).validarRealizacao());
-		assertThrows(ProfissionalIncompativelException.class, () -> rafael.adicionarProcedimento(procedimento(rafael, AreaCirurgica.ORTOPEDICA)));
+		ProfissionalIncompativelException erroClinico = assertThrows(ProfissionalIncompativelException.class, () -> procedimento(rafael, AreaCirurgica.ORTOPEDICA).validarRealizacao());
+		ProfissionalIncompativelException erroEspecialista = assertThrows(ProfissionalIncompativelException.class, () -> procedimento(helena, AreaCirurgica.ORTOPEDICA).validarRealizacao());
+		ProfissionalIncompativelException erroAoAgendar = assertThrows(ProfissionalIncompativelException.class, () -> rafael.adicionarProcedimento(procedimento(rafael, AreaCirurgica.ORTOPEDICA)));
+
+		assertEquals("Procedimento cirúrgico só pode ser feito por um cirurgião.", erroClinico.getMessage());
+		assertEquals("Procedimento cirúrgico só pode ser feito por um cirurgião.", erroEspecialista.getMessage());
+		assertEquals("Procedimento cirúrgico só pode ser feito por um cirurgião.", erroAoAgendar.getMessage());
 	}
 
 	@Test
@@ -70,11 +79,12 @@ class CompatibilidadeProfissionalTest {
 		ProcedimentoCirurgico ortopedico = procedimento(marcos, AreaCirurgica.ORTOPEDICA);
 		ProcedimentoCirurgico cardiaco = procedimento(marcos, AreaCirurgica.CARDIOVASCULAR);
 
+		ProfissionalIncompativelException erro = assertThrows(ProfissionalIncompativelException.class, () -> marcos.adicionarProcedimento(cardiaco));
+
 		assertTrue(marcos.habilitadoPara(AreaCirurgica.ORTOPEDICA));
 		assertFalse(marcos.habilitadoPara(AreaCirurgica.CARDIOVASCULAR));
 		assertDoesNotThrow(ortopedico::validarRealizacao);
-		ProfissionalIncompativelException erro = assertThrows(ProfissionalIncompativelException.class, () -> marcos.adicionarProcedimento(cardiaco));
-		assertTrue(erro.getMessage().contains("CARDIOVASCULAR"));
+		assertEquals("O cirurgião Dr. Marcos Vinícius Prado não é habilitado para procedimentos da área CARDIOVASCULAR.", erro.getMessage());
 		assertFalse(marcos.getProcedimentos().contains(cardiaco));
 	}
 

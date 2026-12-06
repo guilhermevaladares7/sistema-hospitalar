@@ -51,9 +51,12 @@ class AtendimentoSimultaneoTest {
 		ConsultaRotina foraDoExpediente = Fixtures.rotina(ana, rafael, Fixtures.QUARTA, LocalTime.of(13, 0));
 		ConsultaRotina outroDia = Fixtures.rotina(ana, rafael, Fixtures.QUINTA, LocalTime.of(9, 0));
 
+		AtendimentoIndisponivelException erroForaDoExpediente = assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(foraDoExpediente));
+		AtendimentoIndisponivelException erroOutroDia = assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(outroDia));
+
 		assertFalse(rafael.estaDisponivel(Fixtures.QUARTA, LocalTime.of(13, 0)));
-		assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(foraDoExpediente));
-		assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(outroDia));
+		assertEquals("O profissional não atende nesse dia e horário.", erroForaDoExpediente.getMessage());
+		assertEquals("O profissional não atende nesse dia e horário.", erroOutroDia.getMessage());
 	}
 
 	@Test
@@ -62,6 +65,7 @@ class AtendimentoSimultaneoTest {
 		ConsultaRotina mesmoHorario = Fixtures.rotina(carlos, rafael, Fixtures.QUARTA, LocalTime.of(9, 0));
 
 		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(mesmoHorario));
+
 		assertEquals("O profissional já tem uma consulta nesse dia e horário.", erro.getMessage());
 		assertFalse(rafael.estaDisponivel(Fixtures.QUARTA, LocalTime.of(9, 0)));
 		assertTrue(rafael.estaDisponivel(Fixtures.QUARTA, LocalTime.of(10, 0)));
@@ -85,8 +89,10 @@ class AtendimentoSimultaneoTest {
 		ConsultaEspecializada depois = Fixtures.cardiologia(ana, helena, Fixtures.QUARTA, LocalTime.of(9, 30));
 
 		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> helena.adicionarConsulta(mesmoHorario));
+		AtendimentoIndisponivelException erroSobreposta = assertThrows(AtendimentoIndisponivelException.class, () -> helena.adicionarConsulta(sobreposta));
+
 		assertEquals("O paciente já possui outro atendimento nesse dia e horário.", erro.getMessage());
-		assertThrows(AtendimentoIndisponivelException.class, () -> helena.adicionarConsulta(sobreposta));
+		assertEquals("O paciente já possui outro atendimento nesse dia e horário.", erroSobreposta.getMessage());
 		assertDoesNotThrow(() -> helena.adicionarConsulta(depois));
 	}
 
@@ -105,7 +111,9 @@ class AtendimentoSimultaneoTest {
 		ConsultaEspecializada duranteACirurgia = Fixtures.cardiologia(ana, helena, Fixtures.QUARTA, LocalTime.of(11, 0));
 		ConsultaEspecializada depoisDaCirurgia = Fixtures.cardiologia(ana, helena, Fixtures.QUARTA, LocalTime.of(12, 0));
 
-		assertThrows(AtendimentoIndisponivelException.class, () -> helena.adicionarConsulta(duranteACirurgia));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> helena.adicionarConsulta(duranteACirurgia));
+
+		assertEquals("O paciente já possui outro atendimento nesse dia e horário.", erro.getMessage());
 		assertDoesNotThrow(() -> helena.adicionarConsulta(depoisDaCirurgia));
 	}
 
@@ -114,7 +122,9 @@ class AtendimentoSimultaneoTest {
 		agendarProcedimento(ana, marcos, sala, CATORZE_HORAS, 120);
 		SalaCirurgica outraSala = Fixtures.salaCirurgica("SC-02");
 
-		assertThrows(AtendimentoIndisponivelException.class, () -> agendarProcedimento(carlos, marcos, outraSala, CATORZE_HORAS.plusHours(1), 60));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> agendarProcedimento(carlos, marcos, outraSala, CATORZE_HORAS.plusHours(1), 60));
+
+		assertEquals("O cirurgião já tem um procedimento previsto para esse período.", erro.getMessage());
 		assertDoesNotThrow(() -> agendarProcedimento(carlos, marcos, outraSala, CATORZE_HORAS.plusHours(2), 60));
 	}
 
@@ -123,9 +133,10 @@ class AtendimentoSimultaneoTest {
 		Cirurgiao outroCirurgiao = new Cirurgiao("Dra. Paula Mendes", "CRM-MG 60.101", AreaCirurgica.ORTOPEDICA, "(31) 3290-1010", "paula@sih.com.br");
 		agendarProcedimento(ana, marcos, sala, CATORZE_HORAS, 120);
 
-		assertTrue(sala.estaReservadaNoPeriodo(CATORZE_HORAS.plusMinutes(30), CATORZE_HORAS.plusHours(1)));
 		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> agendarProcedimento(carlos, outroCirurgiao, sala, CATORZE_HORAS.plusHours(1), 60));
-		assertTrue(erro.getMessage().contains("SC-01"));
+
+		assertTrue(sala.estaReservadaNoPeriodo(CATORZE_HORAS.plusMinutes(30), CATORZE_HORAS.plusHours(1)));
+		assertEquals("A sala cirúrgica SC-01 já está reservada para outro procedimento nesse período.", erro.getMessage());
 		assertEquals(1, sala.getQuantidadeReservasAtivas());
 	}
 
@@ -144,7 +155,9 @@ class AtendimentoSimultaneoTest {
 		Cirurgiao outroCirurgiao = new Cirurgiao("Dra. Paula Mendes", "CRM-MG 60.101", AreaCirurgica.ORTOPEDICA, "(31) 3290-1010", "paula@sih.com.br");
 		agendarProcedimento(ana, marcos, sala, CATORZE_HORAS, 120);
 
-		assertThrows(AtendimentoIndisponivelException.class, () -> agendarProcedimento(ana, outroCirurgiao, Fixtures.salaCirurgica("SC-02"), CATORZE_HORAS.plusMinutes(30), 60));
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> agendarProcedimento(ana, outroCirurgiao, Fixtures.salaCirurgica("SC-02"), CATORZE_HORAS.plusMinutes(30), 60));
+
+		assertEquals("O paciente já possui outro atendimento nesse período.", erro.getMessage());
 	}
 
 }
