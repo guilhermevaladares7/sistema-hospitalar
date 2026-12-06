@@ -125,7 +125,7 @@ public abstract class ProfissionalSaude extends Pessoa {
 
 	public boolean possuiOutraConsultaNoHorario(Consulta consulta) {
 		for (Consulta outra : consultas) {
-			if (outra != consulta && outra.conflitaCom(consulta.getData(), consulta.getHorario())) {
+			if (outra != consulta && outra.ocupaPeriodo(consulta.getInicio(), consulta.getFim())) {
 				return true;
 			}
 		}

@@ -68,6 +68,16 @@ class AtendimentoSimultaneoTest {
 	}
 
 	@Test
+	void profissionalNaoTemConsultasComPeriodosSobrepostos() {
+		agendar(Fixtures.rotina(ana, rafael, Fixtures.QUARTA, LocalTime.of(10, 0)));
+		ConsultaRotina sobreposta = Fixtures.rotina(carlos, rafael, Fixtures.QUARTA, LocalTime.of(10, 15));
+
+		AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class, () -> rafael.adicionarConsulta(sobreposta));
+
+		assertEquals("O profissional já tem uma consulta nesse dia e horário.", erro.getMessage());
+	}
+
+	@Test
 	void pacienteNaoTemDuasConsultasSimultaneasComProfissionaisDiferentes() {
 		agendar(Fixtures.rotina(ana, rafael, Fixtures.QUARTA, LocalTime.of(9, 0)));
 		ConsultaEspecializada mesmoHorario = Fixtures.cardiologia(ana, helena, Fixtures.QUARTA, LocalTime.of(9, 0));
