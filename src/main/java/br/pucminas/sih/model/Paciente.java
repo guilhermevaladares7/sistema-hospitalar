@@ -112,16 +112,8 @@ public class Paciente extends Pessoa {
 		return dataNascimento;
 	}
 
-	public void setDataNascimento(LocalDate dataNascimento) {
-		this.dataNascimento = dataNascimento;
-	}
-
 	public Endereco getEndereco() {
 		return endereco;
-	}
-
-	public void setEndereco(Endereco endereco) {
-		this.endereco = endereco;
 	}
 
 	public List<Consulta> getConsultas() {
